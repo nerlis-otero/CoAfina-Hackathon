@@ -44,7 +44,11 @@
           "performer": {
             "@type": "MusicGroup",
             "name": "Orquesta Sinfónica BUAP",
-            "sameAs": "https://www.wikidata.org/wiki/Q495032"
+            "parentOrganization": {
+              "@type": "Organization",
+              "name": "Benemérita Universidad Autónoma de Puebla (BUAP)",
+              "sameAs": "https://www.wikidata.org/wiki/Q495032"
+            }
           },
           "offers": {
             "@type": "Offer",

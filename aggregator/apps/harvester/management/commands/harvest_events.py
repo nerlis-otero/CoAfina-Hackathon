@@ -11,12 +11,19 @@ class Command(BaseCommand):
             default='http://127.0.0.1:5000',
             help='URL base donde se ejecutan los sitios socios (por defecto http://127.0.0.1:5000)'
         )
+        parser.add_argument(
+            '--format',
+            choices=['json', 'csv'],
+            default='json',
+            help='Formato del feed descargable del festival a probar (json o csv)'
+        )
 
     def handle(self, *args, **options):
         partner_url = options['partner_url']
-        self.stdout.write(self.style.NOTICE(f'Iniciando recolección de eventos desde {partner_url}...'))
+        feed_format = options['format']
+        self.stdout.write(self.style.NOTICE(f'Iniciando recolección HTTP desde {partner_url} (feed: {feed_format})...'))
         
-        results = run_full_harvest(partner_base_url=partner_url)
+        results = run_full_harvest(partner_base_url=partner_url, feed_format=feed_format)
 
         self.stdout.write(self.style.SUCCESS('==========================================================='))
         self.stdout.write(self.style.SUCCESS('🎉 RECOLECCIÓN (HARVESTING) COMPLETADA:'))

@@ -199,9 +199,12 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
 
     # Identificador único de origen para idempotencia
     origin_id = event_data.get('@id') or event_data.get('id') or f"{source_url}#{title}"
+    clean_source_url = source_url if str(source_url).startswith('http') else f"http://127.0.0.1:5000/"
 
-    # Buscar si ya existe por origen o por título y lugar
-    event = Event.objects.filter(source_url=origin_id).first()
+    # Buscar si ya existe por external_id, antiguo source_url o por título y lugar
+    event = Event.objects.filter(external_id=origin_id).first()
+    if not event:
+        event = Event.objects.filter(source_url=origin_id).first()
     if not event:
         event = Event.objects.filter(title=title, place=place, starts_at=starts_at).first()
 
@@ -217,7 +220,9 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
             ends_at=ends_at,
             place=place,
             online_url=event_data.get('online_url', ''),
-            source_url=origin_id,
+            source_url=clean_source_url,
+            external_id=origin_id,
+            ingestion_method=method_name,
             external_organizer_name=organizer_name,
             admission_type=admission_type,
             admission_options=admission_options,
@@ -245,19 +250,18 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
         event.starts_at = starts_at
         event.ends_at = ends_at
         event.place = place
+        event.source_url = clean_source_url
+        event.external_id = origin_id
+        event.ingestion_method = method_name
         event.admission_type = admission_type
         event.admission_options = admission_options
         event.schema_type = schema_type
         if parent_event:
             event.super_event = parent_event
-        if performer_name:
-            event.performer_name = performer_name
-        if performer_wikidata:
-            event.performer_wikidata_id = performer_wikidata
-        if work_name:
-            event.work_performed_name = work_name
-        if work_wikidata:
-            event.work_performed_wikidata_id = work_wikidata
+        event.performer_name = performer_name
+        event.performer_wikidata_id = performer_wikidata
+        event.work_performed_name = work_name
+        event.work_performed_wikidata_id = work_wikidata
         if image_url and isinstance(image_url, str):
             event.image_url = image_url
         event.save()
@@ -287,7 +291,7 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
             # Y también recursivamente como evento independiente enlazado
             upsert_event_from_schema(
                 sub,
-                source_url=f"{origin_id}:sub:{idx+1}",
+                source_url=clean_source_url,
                 method_name=method_name,
                 parent_event=event
             )

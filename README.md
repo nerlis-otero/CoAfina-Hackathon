@@ -66,10 +66,13 @@ python publishers/serve.py
 python -m venv aggregator\.venv
 .\aggregator\.venv\Scripts\python -m pip install -r aggregator\requirements.txt
 
-# 2. Aplicar migraciones
+# 2. Crear archivo de entorno local (obligatorio antes de migrar)
+Copy-Item aggregator\.env.example aggregator\.env
+
+# 3. Aplicar migraciones
 .\aggregator\.venv\Scripts\python aggregator\manage.py migrate
 
-# 3. Iniciar el servidor
+# 4. Iniciar el servidor
 .\aggregator\.venv\Scripts\python aggregator\manage.py runserver 8000
 ```
 
@@ -77,10 +80,21 @@ python -m venv aggregator\.venv
 - **API pública de eventos:** http://127.0.0.1:8000/api/v1/events/
 
 ### ⚡ Recolección por CLI (Opcional)
-Para ejecutar el motor `harvester` directamente desde la consola (con detección idempotente de cambios y cero duplicados):
+Para ejecutar el motor `harvester` vía HTTP desde la consola (requiere que `publishers/serve.py` esté corriendo en el puerto 5000):
 ```powershell
+# Cosechar HTML (Teatro) + Feed JSON-LD (Festival)
 .\aggregator\.venv\Scripts\python aggregator\manage.py harvest_events
+
+# Probar también la cosecha del Feed CSV del Festival
+.\aggregator\.venv\Scripts\python aggregator\manage.py harvest_events --format csv
 ```
+
+> ⚠️ **Nota de seguridad (entorno de demostración):** Los endpoints de ingesta (`/api/v1/harvester/widget-submit/` y `/api/v1/harvester/run/`) están abiertos sin autenticación y con CORS habilitado (`*`) exclusivamente para la demostración local de la hackatón. En un despliegue en internet deben protegerse mediante API Keys, OAuth2 o firmas HMAC.
+
+---
+
+## 📊 Análisis y Documentación
+- **[Comparativa de los 3 Métodos y Huecos Ontológicos](docs/comparativa-metodos.md)**
 
 ---
 

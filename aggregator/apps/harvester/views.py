@@ -10,29 +10,46 @@ from .services.widget_receiver import process_widget_submission
 from .services.engine import run_full_harvest
 
 
+def _cors_response(response):
+    """Habilita CORS para que el Widget en el puerto 5000 pueda enviar al agregador en el 8000."""
+    response['Access-Control-Allow-Origin'] = '*'
+    response['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+    response['Access-Control-Allow-Headers'] = 'Content-Type'
+    return response
+
+
+# NOTA DE SEGURIDAD: WidgetSubmitView y HarvesterRunView están abiertos sin autenticación
+# únicamente para la demostración local de la hackatón. En producción requieren API Key / OAuth2.
 @method_decorator(csrf_exempt, name='dispatch')
 class WidgetSubmitView(View):
+    def options(self, request, *args, **kwargs):
+        return _cors_response(HttpResponse(status=204))
+
     def post(self, request, *args, **kwargs):
         try:
             payload = json.loads(request.body.decode('utf-8'))
             result = process_widget_submission(payload)
-            return JsonResponse(result, status=200)
+            return _cors_response(JsonResponse(result, status=200))
         except Exception as e:
-            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+            return _cors_response(JsonResponse({'status': 'error', 'message': str(e)}, status=400))
 
 
 @method_decorator(csrf_exempt, name='dispatch')
 class HarvesterRunView(View):
+    def options(self, request, *args, **kwargs):
+        return _cors_response(HttpResponse(status=204))
+
     def post(self, request, *args, **kwargs):
         partner_url = request.GET.get('partner_url', 'http://127.0.0.1:5000')
-        results = run_full_harvest(partner_base_url=partner_url)
-        return JsonResponse(results, status=200)
+        feed_format = request.GET.get('feed_format', 'json')
+        results = run_full_harvest(partner_base_url=partner_url, feed_format=feed_format)
+        return _cors_response(JsonResponse(results, status=200))
 
     def get(self, request, *args, **kwargs):
-        # Permitir ejecución también por GET para facil demostración desde navegador
         partner_url = request.GET.get('partner_url', 'http://127.0.0.1:5000')
-        results = run_full_harvest(partner_base_url=partner_url)
-        return JsonResponse(results, status=200)
+        feed_format = request.GET.get('feed_format', 'json')
+        results = run_full_harvest(partner_base_url=partner_url, feed_format=feed_format)
+        return _cors_response(JsonResponse(results, status=200))
 
 
 class HarvesterDashboardView(View):
@@ -84,9 +101,12 @@ class HarvesterDashboardView(View):
     </div>
 
     <article style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
-      <h3>⚡ Ejecutar Sincronización en Vivo</h3>
-      <p>Al pulsar este botón, el motor <code>Harvester</code> contacta a los 3 sitios socios, extrae los microdatos, descarga los feeds y actualiza el grafo semántico sin duplicar:</p>
-      <button id="btn-sync" onclick="runSync()" style="font-size: 1.1rem; padding: 0.75rem 2rem;">🚀 Sincronizar los 3 Métodos Ahora</button>
+      <h3>⚡ Ejecutar Sincronización HTTP en Vivo</h3>
+      <p>Al pulsar estos botones, el motor <code>Harvester</code> hace peticiones HTTP reales a los sitios socios en el puerto 5000 (<code>/teatro/</code> y <code>/festival/</code>). El evento del Museo llega vía PUSH cuando pulsas el Widget en <code>http://127.0.0.1:5000/museo/</code>.</p>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button id="btn-sync-json" onclick="runSync('json')" style="font-size: 1rem; padding: 0.65rem 1.5rem;">🚀 Cosechar HTTP (HTML + JSON-LD)</button>
+        <button id="btn-sync-csv" onclick="runSync('csv')" class="secondary" style="font-size: 1rem; padding: 0.65rem 1.5rem;">📊 Cosechar HTTP (HTML + CSV)</button>
+      </div>
       <div id="sync-result" style="display: none; margin-top: 1rem; padding: 1rem; border-radius: 6px; font-family: monospace; font-size: 0.9rem;"></div>
     </article>
 
@@ -108,7 +128,16 @@ class HarvesterDashboardView(View):
             place_name = ev.place.name if ev.place else "No asignado"
             wikidata_link = f"<a href='https://www.wikidata.org/wiki/{ev.place.wikidata_id}' target='_blank'>🏛️ {ev.place.wikidata_id}</a>" if (ev.place and ev.place.wikidata_id) else "<span style='color: #94a3b8;'>N/A</span>"
             
-            extra_badges = f"<span class='badge b-blue'>{ev.schema_type}</span>"
+            method_labels = {
+                'html_microdata': ('Microdatos HTML', 'b-blue'),
+                'feed_json': ('Feed JSON-LD', 'b-green'),
+                'feed_csv': ('Feed CSV', 'b-green'),
+                'widget_push': ('Widget Push', 'b-pink'),
+            }
+            m_label, m_cls = method_labels.get(ev.ingestion_method, (ev.ingestion_method or 'Manual', ''))
+            method_badge = f"<span class='badge {m_cls}'>📡 {m_label}</span> " if m_label else ""
+
+            extra_badges = f"{method_badge}<span class='badge b-blue'>{ev.schema_type}</span>"
             if ev.super_event_id:
                 extra_badges += f" <small style='color:#0284c7;'>↳ Sub-evento de: {ev.super_event.title[:28]}...</small>"
             elif ev.sub_events.count() > 0:
@@ -117,15 +146,20 @@ class HarvesterDashboardView(View):
             work_info = ""
             if ev.work_performed_wikidata_id:
                 work_info += f"<br><small>🎭 Obra: <a href='https://www.wikidata.org/wiki/{ev.work_performed_wikidata_id}' target='_blank'>{ev.work_performed_name} ({ev.work_performed_wikidata_id})</a></small>"
-            if ev.performer_wikidata_id:
-                work_info += f"<br><small>👥 Elenco: <a href='https://www.wikidata.org/wiki/{ev.performer_wikidata_id}' target='_blank'>{ev.performer_name} ({ev.performer_wikidata_id})</a></small>"
+            if ev.performer_name:
+                if ev.performer_wikidata_id:
+                    work_info += f"<br><small>👥 Elenco: <a href='https://www.wikidata.org/wiki/{ev.performer_wikidata_id}' target='_blank'>{ev.performer_name} ({ev.performer_wikidata_id})</a></small>"
+                else:
+                    work_info += f"<br><small>👥 Elenco: {ev.performer_name}</small>"
+
+            source_link = f"<a href='{ev.source_url}' target='_blank'>{ev.source_url}</a>" if ev.source_url.startswith('http') else ev.source_url
 
             html += f"""
           <tr>
             <td>
               {extra_badges}<br>
               <a href="/eventos/{ev.slug}/" target="_blank"><strong>{ev.title}</strong></a>{work_info}<br>
-              <small style="color: #64748b;">Procedencia: {ev.source_url}</small>
+              <small style="color: #64748b;">Fuente: {source_link}</small>
             </td>
             <td>{place_name}</td>
             <td>{wikidata_link}</td>
@@ -146,36 +180,42 @@ class HarvesterDashboardView(View):
   </main>
 
   <script>
-    async function runSync() {
-      const btn = document.getElementById('btn-sync');
+    async function runSync(feedFormat = 'json') {
+      const btnJson = document.getElementById('btn-sync-json');
+      const btnCsv = document.getElementById('btn-sync-csv');
       const resBox = document.getElementById('sync-result');
-      btn.disabled = true;
-      btn.textContent = 'Cosechando datos de los 3 socios...';
+      btnJson.disabled = true;
+      btnCsv.disabled = true;
       resBox.style.display = 'block';
       resBox.style.background = '#eff6ff';
       resBox.style.color = '#1e3a8a';
-      resBox.textContent = 'Contactando fuentes e ingiriendo datos...';
+      resBox.textContent = `Conectando vía HTTP con los sitios socios (feed: ${feedFormat})...`;
 
       try {
-        const resp = await fetch('/api/v1/harvester/run/', { method: 'POST' });
+        const resp = await fetch(`/api/v1/harvester/run/?feed_format=${feedFormat}`, { method: 'POST' });
         const data = await resp.json();
-        resBox.style.background = '#dcfce7';
-        resBox.style.color = '#14532d';
-        resBox.innerHTML = `✅ <strong>Sincronización Exitosa:</strong><br>` +
-          `• Total procesados: ${data.total_found}<br>` +
-          `• Nuevos creados: ${data.total_created}<br>` +
-          `• Actualizados: ${data.total_updated}<br>` +
-          `• Método 1 (Microdatos): ${data.methods['1_html_microdata'].created + data.methods['1_html_microdata'].updated} eventos<br>` +
-          `• Método 2 (Feeds): ${data.methods['2_downloadable_feed'].created + data.methods['2_downloadable_feed'].updated} eventos<br>` +
-          `• Método 3 (Widget): ${data.methods['3_widget_push'].created + data.methods['3_widget_push'].updated} eventos<br>` +
-          `<a href='javascript:location.reload()' style='display: inline-block; margin-top: 0.5rem;'>🔄 Recargar tabla</a>`;
+        const hasErrors = data.errors && data.errors.length > 0;
+        resBox.style.background = hasErrors ? '#fef3c7' : '#dcfce7';
+        resBox.style.color = hasErrors ? '#92400e' : '#14532d';
+        
+        let errorHtml = '';
+        if (hasErrors) {
+          errorHtml = `<br><strong>⚠️ Avisos / Errores de conexión:</strong><br>` + data.errors.map(e => `• ${e}`).join('<br>');
+        }
+        const widgetInfo = data.methods['3_widget_push'];
+        resBox.innerHTML = `<strong>${hasErrors ? '⚠️ Cosecha completada con avisos' : '✅ Sincronización HTTP Exitosa'}:</strong><br>` +
+          `• Método 1 (HTML Microdatos): ${data.methods['1_html_microdata'].found} encontrados (${data.methods['1_html_microdata'].created} nuevos, ${data.methods['1_html_microdata'].updated} act.)<br>` +
+          `• Método 2 (Feed ${feedFormat.toUpperCase()}): ${data.methods['2_downloadable_feed'].found} encontrados (${data.methods['2_downloadable_feed'].created} nuevos, ${data.methods['2_downloadable_feed'].updated} act.)<br>` +
+          `• Método 3 (Widget Push): ${widgetInfo.received_in_db} eventos en BD recibidos desde el museo<br>` +
+          errorHtml +
+          `<br><a href='javascript:location.reload()' style='display: inline-block; margin-top: 0.5rem;'>🔄 Recargar tabla</a>`;
       } catch (err) {
         resBox.style.background = '#fee2e2';
         resBox.style.color = '#7f1d1d';
-        resBox.textContent = 'Error durante la sincronización: ' + err;
+        resBox.textContent = '❌ Error durante la sincronización: ' + err;
       } finally {
-        btn.disabled = false;
-        btn.textContent = '🚀 Sincronizar los 3 Métodos Ahora';
+        btnJson.disabled = false;
+        btnCsv.disabled = false;
       }
     }
   </script>

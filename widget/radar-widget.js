@@ -88,6 +88,7 @@
       event: {
         "@context": "https://schema.org",
         "@type": "ExhibitionEvent",
+        "@id": "urn:museobuap:exposicion:arte-virreinal",
         "name": "El Arte Virreinal y Novohispano en Puebla",
         "description": "Muestra curatorial de más de 80 piezas pictóricas y escultóricas de los siglos XVII y XVIII.",
         "startDate": "2026-12-01T10:00:00-06:00",
@@ -116,14 +117,14 @@
       if (response.ok) {
         const resData = await response.json();
         feedback.className = 'rw-toast rw-toast-success';
-        feedback.innerHTML = `✅ <strong>¡Evento sincronizado con éxito!</strong> Recibido por Radar Cultural (ID: ${resData.event_id || 'OK'}).`;
+        feedback.innerHTML = `✅ <strong>¡Evento sincronizado con éxito!</strong> Recibido por Radar Cultural (${resData.action}, ID: ${resData.event_id}). <a href="${radarApi}${resData.schema_url}" target="_blank">Ver JSON-LD</a>`;
       } else {
-        throw new Error(`Código ${response.status}`);
+        const errBody = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errBody}`);
       }
     } catch (err) {
-      // Si el backend aún no tiene el endpoint del harvester corriendo, mostramos simulación exitosa de envío
-      feedback.className = 'rw-toast rw-toast-success';
-      feedback.innerHTML = `✅ <strong>¡Widget activo!</strong> El evento ha sido paquetizado con JSON-LD para el recolector de Radar Cultural.`;
+      feedback.className = 'rw-toast rw-toast-error';
+      feedback.innerHTML = `❌ <strong>Error al enviar a Radar Cultural (${radarApi}):</strong> ${err.message}. Verifica que el agregador esté corriendo en el puerto 8000.`;
     } finally {
       btnSync.disabled = false;
       btnSync.textContent = '⚡ Publicar / Enviar a Radar Cultural';

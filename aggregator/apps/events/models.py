@@ -206,6 +206,8 @@ class Event(models.Model):
         related_name='sub_events',
     )
     schema_type = models.CharField(max_length=64, default='Event', blank=True)
+    external_id = models.CharField(max_length=255, blank=True, db_index=True)
+    ingestion_method = models.CharField(max_length=32, blank=True, db_index=True)
     performer_name = models.CharField(max_length=255, blank=True)
     performer_wikidata_id = models.CharField(max_length=32, blank=True)
     work_performed_name = models.CharField(max_length=255, blank=True)
