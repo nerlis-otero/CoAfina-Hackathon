@@ -5,22 +5,317 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Teatro Principal de Puebla | Cartelera Oficial</title>
   <meta name="description" content="Cartelera oficial del Teatro Principal de Puebla. Obra escénica, temporadas y danza clásica.">
-  
-  <!-- Estilos modernos -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <style>
-    :root { --pico-font-family: 'Segoe UI', system-ui, sans-serif; --pico-primary: #8b0000; }
-    header.hero { background: linear-gradient(135deg, #1a0000 0%, #4a0000 100%); color: white; padding: 3rem 1rem; margin-bottom: 2rem; border-radius: 0 0 1rem 1rem; }
-    .badge-method { background: #e0f2fe; color: #0369a1; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.85rem; font-weight: 600; display: inline-block; }
-    .tag-wikidata { background: #fef3c7; color: #92400e; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; text-decoration: none; }
-    .card-event { border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; background: white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-    .code-preview { background: #1e1e1e; color: #d4d4d4; padding: 1rem; border-radius: 6px; font-size: 0.8rem; overflow-x: auto; max-height: 250px; }
-  </style>
+    :root {
+      --magenta: #FF0090;
+      --rosa: #FF80C0;
+      --lila: #C080FF;
+      --azul-real: #0033CC;
+      --azul-marino: #000044;
+      --texto: #FFFFFF;
+      --muted: #C9C9C9;
+      --radius: 24px;
+    }
 
-  <!-- =====================================================================
-       MÉTODO 1 DE EVALUACIÓN: MICRODATOS SCHEMA.ORG (JSON-LD) EN EL HTML
-       Este bloque es extraído automáticamente por el crawler de Radar Cultural
-       ===================================================================== -->
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--texto);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      background-color: var(--azul-marino);
+      overflow-x: hidden;
+    }
+
+    .mesh-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
+        radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
+        radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
+        var(--azul-marino);
+      background-size: 200% 200%;
+      animation: mesh-move 12s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes mesh-move {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.35;
+      z-index: -1;
+      will-change: transform;
+    }
+    .blob-1 {
+      width: 400px; height: 400px;
+      background: var(--magenta);
+      top: -100px; left: -100px;
+      animation: float-blob 10s ease-in-out infinite alternate;
+    }
+    .blob-2 {
+      width: 300px; height: 300px;
+      background: var(--lila);
+      bottom: -50px; right: -50px;
+      animation: float-blob 14s ease-in-out infinite alternate-reverse;
+    }
+    .blob-3 {
+      width: 250px; height: 250px;
+      background: var(--rosa);
+      top: 40%; left: 60%;
+      animation: float-blob 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes float-blob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -60px) scale(1.15); }
+    }
+
+    a { color: var(--magenta); text-decoration: none; }
+    a:hover { opacity: 0.85; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; position: relative; z-index: 1; }
+
+    header.hero { padding: 5rem 1rem 4rem; position: relative; overflow: hidden; }
+    header.hero::before {
+      content: '';
+      position: absolute;
+      inset: -50% -50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 128, 192, 0.15) 0%, transparent 45%);
+      z-index: -1;
+    }
+
+    .badge-method {
+      display: inline-block;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius);
+      background: rgba(255, 128, 192, 0.10);
+      border: 1px solid var(--rosa);
+      color: var(--rosa);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      animation: fade-in-up 0.6s ease-out both;
+    }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header.hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 50%, var(--azul-real) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: text-gradient 4s linear infinite;
+    }
+
+    @keyframes text-gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    header.hero p { color: var(--muted); font-size: 1.05rem; max-width: 640px; margin-bottom: 1rem; }
+
+    .card-event {
+      position: relative;
+      padding: 1.75rem 1.5rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
+        linear-gradient(135deg, var(--magenta), var(--lila));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      margin-bottom: 1.5rem;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+      overflow: hidden;
+      animation: fade-in-up 0.5s ease-out both;
+    }
+
+    .card-event:nth-child(2) { animation-delay: 0.15s; }
+
+    .card-event::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 0, 144, 0.05), rgba(192, 128, 255, 0.05));
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      border-radius: var(--radius);
+    }
+
+    .card-event:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--magenta);
+      box-shadow: 0 30px 60px -15px rgba(255, 0, 144, 0.35);
+    }
+
+    .card-event:hover::before { opacity: 1; }
+
+    .card-event header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .badge-event {
+      padding: 0.3rem 0.8rem;
+      border-radius: var(--radius);
+      background: rgba(255, 128, 192, 0.10);
+      border: 1px solid var(--rosa);
+      color: var(--rosa);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card-event h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--texto); }
+    .card-event p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.75rem; }
+    .card-event strong { color: var(--texto); }
+    .card-event time { color: var(--magenta); font-weight: 600; }
+
+    .meta-row { display: flex; gap: 0.75rem; align-items: baseline; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .price { color: var(--magenta); font-weight: 700; }
+
+    .info-panel {
+      position: relative;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
+        linear-gradient(135deg, var(--magenta), var(--lila));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      margin-top: 2rem;
+    }
+
+    .info-panel h3 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--texto); }
+    .info-panel p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.75rem; }
+    .code-preview {
+      background: #0b0c10;
+      color: #cbd5e1;
+      padding: 1rem;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      border: 1px solid rgba(255, 128, 192, 0.15);
+    }
+
+    .callout {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: var(--radius);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      font-size: 0.9rem;
+    }
+    .callout strong { color: #34d399; }
+
+    @media (max-width: 640px) { .container { padding: 1rem; } }
+  </style>
+</head>
+<body>
+  <div class="mesh-bg"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge-method">Socio Simulado 1 Metodo: Microdatos Schema.org JSON-LD</span>
+      <h1>Teatro Principal de Puebla</h1>
+      <p>El teatro en activo mas antiguo de America (Fundado en 1760). Publicacion semantica descentralizada.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+      <div>
+        <h2>Cartelera Oficial</h2>
+
+        <article class="card-event" itemscope itemtype="https://schema.org/TheaterEvent">
+          <header>
+            <span class="badge-event">Teatro Clasico</span>
+          </header>
+          <h3 itemprop="name">Hamlet o la Memoria del Espejo</h3>
+          <div class="meta-row">
+            <strong>Fecha:</strong>
+            <time itemprop="startDate" datetime="2026-12-05T19:00:00-06:00">5 de Diciembre 2026, 19:00 hrs</time>
+          </div>
+          <div class="meta-row">
+            <strong>Costo:</strong>
+            <span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+              <span class="price">$<span itemprop="price">180.00</span> <span itemprop="priceCurrency">MXN</span></span>
+            </span>
+          </div>
+          <p itemprop="description">Adaptacion contemporanea de la tragedia de Shakespeare producida por la Compania Titular de Teatro BUAP en el marco de la temporada de invierno.</p>
+          <p itemprop="location" itemscope itemtype="https://schema.org/Place">
+            Lugar: <span itemprop="name">Teatro Principal de Puebla</span> (Centro Historico)
+          </p>
+          <p itemprop="performer" itemscope itemtype="https://schema.org/PerformingGroup">
+            Compania: <span itemprop="name">Compania Titular de Teatro BUAP</span>
+          </p>
+        </article>
+
+        <article class="card-event" itemscope itemtype="https://schema.org/DanceEvent">
+          <header>
+            <span class="badge-event">Danza Folklorica</span>
+          </header>
+          <h3 itemprop="name">Gala Tradicional: Ballet Folklorico de Puebla</h3>
+          <div class="meta-row">
+            <strong>Fecha:</strong>
+            <time itemprop="startDate" datetime="2026-12-12T18:00:00-06:00">12 de Diciembre 2026, 18:00 hrs</time>
+          </div>
+          <p itemprop="description">Muestra magistral de sones y danzas poblanas representativas.</p>
+          <p itemprop="location" itemscope itemtype="https://schema.org/Place">
+            Lugar: <span itemprop="name">Teatro Principal de Puebla</span>
+          </p>
+        </article>
+      </div>
+
+      <div>
+        <div class="info-panel">
+          <h3>Metadatos Schema.org Integrados</h3>
+          <p>Este sitio no necesita una API dedicada ni bases de datos compartidas. El agregador Radar Cultural lee directamente la etiqueta script type application ld json incrustada en este HTML:</p>
+          <pre class="code-preview"><code>{
+  "@type": "TheaterEvent",
+  "name": "Hamlet o la Memoria del Espejo",
+  "startDate": "2026-12-05T19:00:00-06:00",
+  "location": {
+    "@type": "Place",
+    "name": "Teatro Principal de Puebla"
+  }
+}</code></pre>
+          <div class="callout">
+            <strong>Ventaja:</strong> Maxima autonomia para el recinto y beneficio directo en SEO de Google.<br>
+            <strong>Reto:</strong> El agregador necesita un crawler que visite y analice el HTML periodicamente.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
   <script type="application/ld+json">
   [
     {
@@ -28,7 +323,7 @@
       "@type": "TheaterEvent",
       "@id": "urn:teatropuebla:evento:hamlet-2026",
       "name": "Hamlet o la Memoria del Espejo",
-      "description": "Adaptación contemporánea de la tragedia de Shakespeare producida por la Compañía Titular de Teatro BUAP.",
+      "description": "Adaptacion contemporanea de la tragedia de Shakespeare producida por la Compania Titular de Teatro BUAP.",
       "startDate": "2026-12-05T19:00:00-06:00",
       "endDate": "2026-12-05T21:30:00-06:00",
       "eventStatus": "https://schema.org/EventScheduled",
@@ -37,10 +332,9 @@
       "location": {
         "@type": "Place",
         "name": "Teatro Principal de Puebla",
-        "sameAs": "https://www.wikidata.org/wiki/Q18286474",
         "address": {
           "@type": "PostalAddress",
-          "streetAddress": "8 Oriente esq. 6 Norte s/n, Centro Histórico",
+          "streetAddress": "8 Oriente esq. 6 Norte s/n, Centro Historico",
           "addressLocality": "Puebla",
           "addressRegion": "Puebla",
           "postalCode": "72000",
@@ -54,26 +348,23 @@
       },
       "performer": {
         "@type": "PerformingGroup",
-        "name": "Compañía Titular de Teatro BUAP",
+        "name": "Compania Titular de Teatro BUAP",
         "parentOrganization": {
           "@type": "Organization",
-          "name": "Benemérita Universidad Autónoma de Puebla (BUAP)",
-          "sameAs": "https://www.wikidata.org/wiki/Q495032"
+          "name": "Benemerita Universidad Autonoma de Puebla (BUAP)"
         }
       },
       "workPerformed": {
         "@type": "CreativeWork",
         "name": "Hamlet",
-        "sameAs": "https://www.wikidata.org/wiki/Q41567",
         "author": {
           "@type": "Person",
-          "name": "William Shakespeare",
-          "sameAs": "https://www.wikidata.org/wiki/Q692"
+          "name": "William Shakespeare"
         }
       },
       "organizer": {
         "@type": "Organization",
-        "name": "Dirección de Difusión Cultural BUAP",
+        "name": "Direccion de Difusion Cultural BUAP",
         "url": "https://cultura.buap.mx"
       },
       "offers": {
@@ -89,8 +380,8 @@
       "@context": "https://schema.org",
       "@type": "DanceEvent",
       "@id": "urn:teatropuebla:evento:gala-folklorica",
-      "name": "Gala Tradicional: Ballet Folklórico de Puebla",
-      "description": "Recorrido coreográfico por sones huastecos, jarabes poblanos y danza de los quetzales.",
+      "name": "Gala Tradicional: Ballet Folklorico de Puebla",
+      "description": "Recorrido coreografico por sones huastecos, jarabes poblanos y danza de los quetzales.",
       "startDate": "2026-12-12T18:00:00-06:00",
       "endDate": "2026-12-12T20:00:00-06:00",
       "eventStatus": "https://schema.org/EventScheduled",
@@ -99,18 +390,18 @@
       "location": {
         "@type": "Place",
         "name": "Teatro Principal de Puebla",
-        "sameAs": "https://www.wikidata.org/wiki/Q18286474",
         "address": {
           "@type": "PostalAddress",
-          "streetAddress": "8 Oriente esq. 6 Norte s/n, Centro Histórico",
+          "streetAddress": "8 Oriente esq. 6 Norte s/n, Centro Historico",
           "addressLocality": "Puebla",
           "addressRegion": "Puebla",
+          "postalCode": "72000",
           "addressCountry": "MX"
         }
       },
       "offers": {
         "@type": "Offer",
-        "name": "Entrada Libre con Boleto de Cortesía",
+        "name": "Entrada Libre con Boleto de Cortesia",
         "price": "0.00",
         "priceCurrency": "MXN",
         "availability": "https://schema.org/InStock"
@@ -118,80 +409,13 @@
     }
   ]
   </script>
-</head>
-<body>
-  <header class="hero">
-    <div class="container">
-      <p class="badge-method">Socio Simulado 1 • Método: Microdatos Schema.org / JSON-LD</p>
-      <h1>Teatro Principal de Puebla</h1>
-      <p>El teatro en activo más antiguo de América (Fundado en 1760). Publicación semántica descentralizada.</p>
-      <a class="tag-wikidata" href="https://www.wikidata.org/wiki/Q18286474" target="_blank">🏛️ Wikidata: Q18286474 (Teatro Principal)</a>
-    </div>
-  </header>
 
-  <main class="container">
-    <div class="grid">
-      <div>
-        <h2>Cartelera en Cartelera (HTML público)</h2>
-        
-        <!-- Tarjeta Evento 1 (Microdata W3C + JSON-LD) -->
-        <article class="card-event" itemscope itemtype="https://schema.org/TheaterEvent">
-          <header>
-            <span class="badge-method">Teatro Clásico</span>
-            <h3 itemprop="name">Hamlet o la Memoria del Espejo</h3>
-            <p>
-              <strong>Fecha:</strong> <time itemprop="startDate" datetime="2026-12-05T19:00:00-06:00">5 de Diciembre 2026, 19:00 hrs</time> | 
-              <span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-                <strong>Costo:</strong> $<span itemprop="price">180.00</span> <span itemprop="priceCurrency">MXN</span>
-              </span>
-            </p>
-          </header>
-          <p itemprop="description">Adaptación contemporánea de la tragedia de Shakespeare producida por la Compañía Titular de Teatro BUAP en el marco de la temporada de invierno.</p>
-          <p itemprop="location" itemscope itemtype="https://schema.org/Place">
-            📍 <strong>Lugar:</strong> <span itemprop="name">Teatro Principal de Puebla</span> (Centro Histórico)
-            <link itemprop="sameAs" href="https://www.wikidata.org/wiki/Q18286474">
-          </p>
-          <p itemprop="performer" itemscope itemtype="https://schema.org/PerformingGroup">
-            👥 <strong>Compañía:</strong> <span itemprop="name">Compañía Titular de Teatro BUAP</span>
-            (<span itemprop="parentOrganization" itemscope itemtype="https://schema.org/Organization"><a itemprop="sameAs" href="https://www.wikidata.org/wiki/Q495032" target="_blank" class="tag-wikidata">Institución: BUAP Q495032</a></span>)
-          </p>
-        </article>
-
-        <!-- Tarjeta Evento 2 (Microdata W3C + JSON-LD) -->
-        <article class="card-event" itemscope itemtype="https://schema.org/DanceEvent">
-          <header>
-            <span class="badge-method">Danza Folklórica</span>
-            <h3 itemprop="name">Gala Tradicional: Ballet Folklórico de Puebla</h3>
-            <p><strong>Fecha:</strong> <time itemprop="startDate" datetime="2026-12-12T18:00:00-06:00">12 de Diciembre 2026, 18:00 hrs</time> | <strong>Entrada Gratuita</strong></p>
-          </header>
-          <p itemprop="description">Muestra magistral de sones y danzas poblanas representativas.</p>
-          <p itemprop="location" itemscope itemtype="https://schema.org/Place">
-            📍 <strong>Lugar:</strong> <span itemprop="name">Teatro Principal de Puebla</span>
-            <link itemprop="sameAs" href="https://www.wikidata.org/wiki/Q18286474">
-          </p>
-        </article>
-      </div>
-
-      <div>
-        <h3>🔍 Metadatos Schema.org Integrados</h3>
-        <p>Este sitio no necesita una API dedicada ni bases de datos compartidas. El agregador <strong>Radar Cultural</strong> lee directamente la etiqueta <code>&lt;script type="application/ld+json"&gt;</code> incrustada en este HTML:</p>
-        <pre class="code-preview"><code>// Fragmento del JSON-LD en este HTML:
-{
-  "@type": "TheaterEvent",
-  "name": "Hamlet o la Memoria del Espejo",
-  "startDate": "2026-12-05T19:00:00-06:00",
-  "location": {
-    "@type": "Place",
-    "name": "Teatro Principal de Puebla",
-    "sameAs": "https://www.wikidata.org/wiki/Q18286474"
-  }
-}</code></pre>
-        <div style="margin-top: 1rem; padding: 1rem; background: #f0fdf4; border-left: 4px solid #22c55e; border-radius: 4px;">
-          <strong>Ventaja:</strong> Máxima autonomía para el recinto y beneficio directo en SEO de Google.<br>
-          <strong>Reto:</strong> El agregador necesita un crawler que visite y analice el HTML periódicamente.
-        </div>
-      </div>
-    </div>
-  </main>
+  <script>
+    const bg = document.querySelector('.mesh-bg');
+    window.addEventListener('scroll', () => {
+      const offset = window.pageYOffset * 0.4;
+      bg.style.transform = 'translateY(' + offset + 'px)';
+    });
+  </script>
 </body>
 </html>

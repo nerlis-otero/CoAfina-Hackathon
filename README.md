@@ -6,6 +6,19 @@ Permite que múltiples instituciones culturales publiquen sus carteleras de form
 
 ---
 
+## 🎨 Aspecto Visual
+
+Toda la interfaz utiliza un estilo **liquid glass oscuro**: fondos oscuros (`#050507`), paneles semitransparentes con `backdrop-filter: blur()`, bordes sutiles en blanco translúcido, gradientes de malla animados y acentos en cian, violeta y rosa según el sitio socio. Se aplica de forma consistente en:
+
+- Portal de sitios socios (`publishers/index.html`)
+- Teatro Principal de Puebla (`publishers/teatro_puebla/index.html`)
+- Festival Internacional de Jazz (`publishers/festival_puebla/index.html`)
+- Museo Universitario Casa de los Muñecos (`publishers/museo_buap/index.html`)
+- Ficha pública del evento (`aggregator/apps/events/templates/events/detail.html`)
+- Widget embebible (`widget/radar-widget.js`)
+
+---
+
 ## 🏗️ Arquitectura del Monorepo
 
 ```text
@@ -20,8 +33,13 @@ CoAfina-Hackathon/
 │   ├── teatro_puebla/   # Socio 1: Microdatos Schema.org / JSON-LD en el HTML
 │   ├── festival_puebla/ # Socio 2: Archivos descargables (events.json / events.csv)
 │   ├── museo_buap/      # Socio 3: Widget JS interactivo incrustado
+│   ├── index.html       # Portal principal con estilo liquid glass oscuro
 │   └── serve.py         # Servidor multi-sitio unificado (puerto 5000)
 ├── widget/              # Script JS reutilizable del widget embebible (estilo Hinto)
+├── docs/
+│   └── comparativa-metodos.md
+├── docker-compose.yml   # Orquestación completa (publishers + aggregator)
+├── LICENSE              # Licencia MIT del código
 └── README.md
 ```
 
@@ -49,18 +67,33 @@ CoAfina-Hackathon/
 
 ## 🚀 Cómo ejecutar el proyecto localmente
 
-Necesitarás **Python 3.11+** y **2 terminales** abiertas en la raíz del proyecto:
+### Opción A: Docker Compose (recomendado)
 
-### Terminal 1: Levantar los 3 Sitios Socios Simulados (Puerto 5000)
+Necesitarás **Docker** y **Docker Compose**.
+
+```bash
+docker-compose up --build
+```
+
+Luego abre:
+- **Portal de socios:** http://localhost:5000/
+- **Teatro (Microdatos):** http://localhost:5000/teatro/
+- **Festival (Feeds JSON-LD / CSV):** http://localhost:5000/festival/
+- **Museo (Widget):** http://localhost:5000/museo/
+- **Agenda pública:** http://localhost:8000/agenda/
+- **Panel de Ingesta (Harvester):** http://localhost:8000/harvester/
+- **API pública de eventos:** http://localhost:8000/api/v1/events/
+
+### Opción B: Python local (2 terminales)
+
+Necesitarás **Python 3.11+**.
+
+#### Terminal 1: Levantar los 3 Sitios Socios Simulados (Puerto 5000)
 ```powershell
 python publishers/serve.py
 ```
-- **Portal de socios:** http://127.0.0.1:5000/
-- **Teatro (Microdatos):** http://127.0.0.1:5000/teatro/
-- **Festival (Feeds JSON-LD / CSV):** http://127.0.0.1:5000/festival/
-- **Museo (Widget):** http://127.0.0.1:5000/museo/
 
-### Terminal 2: Levantar el Agregador Radar Cultural (Puerto 8000)
+#### Terminal 2: Levantar el Agregador Radar Cultural (Puerto 8000)
 ```powershell
 # 1. Crear entorno virtual e instalar dependencias (solo la primera vez)
 python -m venv aggregator\.venv
@@ -76,16 +109,10 @@ Copy-Item aggregator\.env.example aggregator\.env
 .\aggregator\.venv\Scripts\python aggregator\manage.py runserver 8000
 ```
 
-- **Panel visual de Ingesta (Harvester):** http://127.0.0.1:8000/harvester/
-- **API pública de eventos:** http://127.0.0.1:8000/api/v1/events/
-
-### ⚡ Recolección por CLI (Opcional)
+#### ⚡ Recolección por CLI (Opcional)
 Para ejecutar el motor `harvester` vía HTTP desde la consola (requiere que `publishers/serve.py` esté corriendo en el puerto 5000):
 ```powershell
-# Cosechar HTML (Teatro) + Feed JSON-LD (Festival)
 .\aggregator\.venv\Scripts\python aggregator\manage.py harvest_events
-
-# Probar también la cosecha del Feed CSV del Festival
 .\aggregator\.venv\Scripts\python aggregator\manage.py harvest_events --format csv
 ```
 
@@ -94,6 +121,7 @@ Para ejecutar el motor `harvester` vía HTTP desde la consola (requiere que `pub
 ---
 
 ## 📊 Análisis y Documentación
+
 - **[Comparativa de los 3 Métodos y Huecos Ontológicos](docs/comparativa-metodos.md)**
 
 ---
@@ -106,3 +134,11 @@ Cada evento cosechado en Radar Cultural queda expuesto automáticamente en múlt
 - **Schema.org JSON-LD:** `/api/v1/events/<slug>/schema/`
 - **Grafo Semántico RDF/XML:** `/api/v1/events/<slug>/schema.rdf`
 - **Calendario iCalendar:** `/api/v1/events/<slug>/calendar.ics`
+
+---
+
+## 📄 Licencias
+
+- **Código:** [MIT License](LICENSE)
+- **Datos (metadatos de eventos):** CC0 1.0 Universal (dominio público)
+- **Imágenes:** Cada imagen mantiene su licencia original (ver créditos en cada ficha)

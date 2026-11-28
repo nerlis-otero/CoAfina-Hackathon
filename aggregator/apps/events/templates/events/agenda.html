@@ -1,0 +1,382 @@
+{% load static %}<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000044" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="Agenda publica de eventos culturales de Radar Cultural">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Radar Cultural">
+    <meta property="og:title" content="Agenda de Eventos | Radar Cultural">
+    <meta property="og:description" content="Descubre eventos culturales publicados por sitios socios en formatos abiertos.">
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <style>
+      :root {
+        --magenta: #FF0090;
+        --rosa: #FF80C0;
+        --lila: #C080FF;
+        --azul-real: #0033CC;
+        --azul-marino: #000044;
+        --texto: #FFFFFF;
+        --muted: #C9C9C9;
+        --radius: 24px;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html { background: var(--azul-marino); color: var(--texto); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; }
+
+      body {
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 15% 20%, rgba(255, 128, 192, 0.06) 0%, transparent 45%),
+          radial-gradient(circle at 80% 75%, rgba(192, 128, 255, 0.05) 0%, transparent 45%),
+          var(--azul-marino);
+        background-attachment: fixed;
+      }
+
+      .mesh-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1;
+        background:
+          radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
+          radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
+          radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
+          radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
+          var(--azul-marino);
+        background-size: 200% 200%;
+        animation: mesh-move 12s ease-in-out infinite;
+        will-change: transform;
+      }
+
+      @keyframes mesh-move {
+        0% { background-position: 0% 0%; }
+        50% { background-position: 100% 100%; }
+        100% { background-position: 0% 0%; }
+      }
+
+      .blob {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.35;
+        z-index: -1;
+        will-change: transform;
+      }
+      .blob-1 {
+        width: 400px; height: 400px;
+        background: var(--magenta);
+        top: -100px; left: -100px;
+        animation: float-blob 10s ease-in-out infinite alternate;
+      }
+      .blob-2 {
+        width: 300px; height: 300px;
+        background: var(--lila);
+        bottom: -50px; right: -50px;
+        animation: float-blob 14s ease-in-out infinite alternate-reverse;
+      }
+      .blob-3 {
+        width: 250px; height: 250px;
+        background: var(--rosa);
+        top: 40%; left: 60%;
+        animation: float-blob 12s ease-in-out infinite alternate;
+      }
+
+      @keyframes float-blob {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(40px, -60px) scale(1.15); }
+      }
+
+      a { color: var(--magenta); text-decoration: none; }
+      a:hover { opacity: 0.9; }
+
+      .skip-link {
+        position: absolute; left: -9999px; top: auto; width: 1px; height: 1px;
+        overflow: hidden; z-index: -9999;
+      }
+
+      .site-header {
+        position: sticky; top: 0;
+        background: rgba(5, 5, 7, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--magenta);
+        z-index: 100;
+      }
+
+      .site-header__inner {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 1rem;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+
+      .brand {
+        font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none;
+        background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .site-nav { display: none; gap: 1.5rem; align-items: center; }
+      .site-nav a { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+      .site-nav a:hover { color: var(--magenta); }
+
+      .site-header__actions { display: flex; align-items: center; gap: 0.5rem; }
+
+      .theme-toggle, .menu-toggle {
+        background: transparent; border: none; color: var(--texto); cursor: pointer;
+        padding: 0.5rem; border-radius: var(--radius);
+      }
+      .theme-toggle:hover, .menu-toggle:hover { background: rgba(255,255,255,0.05); }
+
+      .theme-toggle__track { position: relative; width: 44px; height: 24px; border-radius: var(--radius); background: rgba(255,255,255,0.08); border: 1px solid var(--magenta); display: inline-block; }
+      .theme-toggle__icon { position: absolute; top: 50%; left: 4px; width: 16px; height: 16px; transform: translateY(-50%); fill: var(--muted); transition: all 0.3s; }
+      .theme-toggle__thumb { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: var(--radius); background: #fff; transition: all 0.3s; }
+
+      .menu-toggle span { display: block; width: 22px; height: 2px; background: var(--texto); margin: 4px 0; border-radius: var(--radius); }
+
+      main { max-width: 960px; margin: 0 auto; padding: 3rem 1rem 4rem; }
+
+      .hero { text-align: center; margin-bottom: 3rem; }
+
+      .hero h1 {
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 800;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.02em;
+        color: #fff;
+      }
+
+      .hero p { color: var(--muted); font-size: 1.1rem; max-width: 640px; margin: 0 auto; }
+
+      .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .event-card {
+        position: relative;
+        padding: 1.75rem 1.5rem;
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid transparent;
+        background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
+          linear-gradient(135deg, var(--magenta), var(--lila));
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+        overflow: hidden;
+        animation: fade-in-up 0.5s ease-out both;
+      }
+
+      .event-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(255, 0, 144, 0.05), rgba(192, 128, 255, 0.05));
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        border-radius: var(--radius);
+      }
+
+      .event-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        border-color: var(--magenta);
+        box-shadow: 0 30px 60px -15px rgba(255, 0, 144, 0.35);
+      }
+
+      .event-card:hover::before { opacity: 1; }
+
+      .event-card header { margin-bottom: 0.75rem; }
+      .event-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; color: #fff; }
+      .event-card time {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        color: var(--magenta);
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .event-card p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0.5rem 0;
+        line-height: 1.6;
+      }
+      .event-card strong { color: #fff; }
+
+      .event-card footer {
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 128, 192, 0.15);
+      }
+
+      .btn-event {
+        display: inline-block;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius);
+        background: linear-gradient(135deg, var(--magenta) 0%, var(--rosa) 100%);
+        border: none;
+        color: var(--azul-marino);
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 10px 25px -5px rgba(255, 0, 144, 0.3);
+      }
+      .btn-event:hover {
+        transform: scale(1.05);
+        box-shadow: 0 20px 40px -10px rgba(255, 0, 144, 0.5);
+        filter: brightness(1.1);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 4rem 1rem;
+      }
+      .empty-state h2 { color: #fff; margin-bottom: 0.5rem; }
+      .empty-state p { color: var(--muted); }
+
+      .categories-pill {
+        display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;
+      }
+      .category-pill {
+        padding: 0.3rem 0.75rem;
+        border-radius: var(--radius);
+        background: rgba(192, 128, 255, 0.10);
+        border: 1px solid rgba(192, 128, 255, 0.2);
+        color: var(--lila);
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      footer {
+        margin-top: 4rem;
+        padding: 2rem 1rem;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+        border-top: 1px solid var(--magenta);
+      }
+
+      @media (max-width: 768px) {
+        .site-nav { position: absolute; top: 100%; left: 0; right: 0; background: rgba(5,5,7,0.95); flex-direction: column; padding: 1rem; border-bottom: 1px solid var(--magenta); }
+        .site-nav--open { display: flex; }
+        .site-nav a { padding: 0.75rem 0; display: block; }
+        .events-grid { grid-template-columns: 1fr; }
+      }
+
+      script { display: none; }
+    </style>
+    <title>Agenda de Eventos | Radar Cultural</title>
+  </head>
+  <body>
+    <div class="mesh-bg"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="/" aria-label="Radar Cultural, inicio"><span>Radar Cultural</span></a>
+        <nav id="site-navigation" class="site-nav" aria-label="Principal">
+          <a href="/agenda/">Agenda</a>
+          <a href="/#proyecto">Como funciona</a>
+          <a href="/#datos">Datos abiertos</a>
+          <a href="/#comunidad">Comunidad</a>
+        </nav>
+        <div class="site-header__actions">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema">
+            <span class="theme-toggle__track" aria-hidden="true">
+              <svg class="theme-toggle__icon theme-toggle__moon" viewBox="0 0 24 24"><path d="M19 15.2A7.5 7.5 0 0 1 8.8 5 7.7 7.7 0 1 0 19 15.2Z"/></svg>
+              <svg class="theme-toggle__icon theme-toggle__sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.4v2.2M12 19.4v2.2M4.6 12H2.4M21.6 12h-2.2M5.2 5.2l1.55 1.55M17.25 17.25l1.55 1.55M18.8 5.2l-1.55 1.55M6.75 17.25 5.2 18.8"/></svg>
+              <span class="theme-toggle__thumb"></span>
+            </span>
+          </button>
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+        </div>
+      </div>
+    </header>
+    <main id="contenido">
+      <div class="hero">
+        <h1>Agenda de Eventos Culturales</h1>
+        <p>Eventos publicados por sitios socios en formatos abiertos, enlazados con Schema.org y Wikidata.</p>
+      </div>
+
+      {% if events %}
+        <div class="events-grid">
+          {% for event in events %}
+            <article class="event-card">
+              <header>
+                <h3>{{ event.title }}</h3>
+              </header>
+              <time>15 Dic 2026, 19:00 {{ event.time_zone|default:'UTC' }}</time>
+              <p>{{ event.summary }}</p>
+              {% if event.place %}
+                <p>Lugar: <strong>{{ event.place.name }}</strong>{{ event.place.locality|default:'' }}{% if event.place.locality and event.place.region %}, {% endif %}{{ event.place.region|default:'' }}</p>
+              {% endif %}
+              {% if event.categories.all %}
+                <div class="categories-pill">
+                  {% for category in event.categories.all %}<span class="category-pill">{{ category.name }}</span>{% endfor %}
+                </div>
+              {% endif %}
+              <footer>
+                <a href="{% url 'public-event-page' slug=event.slug %}" class="btn-event">Ver ficha completa</a>
+              </footer>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h2>No hay eventos publicados aun</h2>
+          <p>Ejecuta la cosecha del Harvester o publica un evento desde el widget para verlos aqui.</p>
+        </div>
+      {% endif %}
+    </main>
+    <footer><a href="/">Radar Cultural</a><span>La cultura sucede. Que nadie se la pierda.</span></footer>
+    <script>
+      const bg = document.querySelector('.mesh-bg');
+      window.addEventListener('scroll', () => {
+        const offset = window.pageYOffset * 0.4;
+        bg.style.transform = 'translateY(' + offset + 'px)';
+      });
+      const themeToggle = document.getElementById('theme-toggle');
+      const menuToggle = document.getElementById('menu-toggle');
+      const navigation = document.getElementById('site-navigation');
+      const updateThemeToggleLabel = () => {
+        const target = document.documentElement.dataset.theme === 'dark' ? 'claro' : 'oscuro';
+        themeToggle.setAttribute('aria-label', 'Cambiar a modo ' + target);
+        themeToggle.setAttribute('title', 'Cambiar a modo ' + target);
+        themeToggle.classList.toggle('is-light', document.documentElement.dataset.theme === 'light');
+      };
+      updateThemeToggleLabel();
+      themeToggle.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('radar-theme', next); } catch (_) {}
+        updateThemeToggleLabel();
+      });
+      menuToggle.addEventListener('click', () => {
+        const open = menuToggle.getAttribute('aria-expanded') !== 'true';
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Cerrar menu' : 'Abrir menu');
+        navigation.classList.toggle('site-nav--open', open);
+      });
+      navigation.addEventListener('click', (event) => {
+        if (event.target.closest('a')) {
+          menuToggle.setAttribute('aria-expanded', 'false');
+          menuToggle.setAttribute('aria-label', 'Abrir menu');
+          navigation.classList.remove('site-nav--open');
+        }
+      });
+    </script>
+  </body>
+</html>

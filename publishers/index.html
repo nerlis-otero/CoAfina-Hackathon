@@ -4,78 +4,380 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Red de Sitios Socios | Radar Cultural Demo</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <style>
-    :root { --pico-font-family: 'Segoe UI', system-ui, sans-serif; --pico-primary: #3b82f6; }
-    header.hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 3rem 1rem; margin-bottom: 2rem; }
-    .badge { padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
-    .b-blue { background: #dbeafe; color: #1e40af; }
-    .b-green { background: #dcfce7; color: #166534; }
-    .b-pink { background: #fce7f3; color: #9d174d; }
-    .partner-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; background: white; transition: transform 0.2s, box-shadow 0.2s; }
-    .partner-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    :root {
+      --magenta: #FF0090;
+      --rosa: #FF80C0;
+      --lila: #C080FF;
+      --azul-real: #0033CC;
+      --azul-marino: #000044;
+      --texto: #FFFFFF;
+      --muted: #C9C9C9;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--texto);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      background-color: var(--azul-marino);
+      overflow-x: hidden;
+    }
+
+    /* --- Fondo dinámico no sólido: mesh gradient animado --- */
+    .mesh-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
+        radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
+        radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
+        var(--azul-marino);
+      background-size: 200% 200%;
+      animation: mesh-move 12s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes mesh-move {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    /* --- Blobs flotantes decorativos --- */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.35;
+      z-index: -1;
+      will-change: transform;
+    }
+    .blob-1 {
+      width: 400px; height: 400px;
+      background: var(--magenta);
+      top: -100px; left: -100px;
+      animation: float-blob 10s ease-in-out infinite alternate;
+    }
+    .blob-2 {
+      width: 300px; height: 300px;
+      background: var(--lila);
+      bottom: -50px; right: -50px;
+      animation: float-blob 14s ease-in-out infinite alternate-reverse;
+    }
+    .blob-3 {
+      width: 250px; height: 250px;
+      background: var(--rosa);
+      top: 40%; left: 60%;
+      animation: float-blob 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes float-blob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -60px) scale(1.15); }
+    }
+
+    a { color: var(--magenta); text-decoration: none; }
+    a:hover { opacity: 0.85; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* --- Header --- */
+    header.hero {
+      padding: 5rem 1rem 4rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius);
+      background: rgba(255, 128, 192, 0.10);
+      border: 1px solid var(--rosa);
+      color: var(--rosa);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      animation: fade-in-up 0.6s ease-out both;
+    }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header.hero h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 50%, var(--azul-real) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: text-gradient 4s linear infinite;
+      animation: fade-in-up 0.8s ease-out both, text-gradient 4s linear infinite;
+    }
+
+    @keyframes text-gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    header.hero p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 640px;
+      margin: 0 auto;
+      animation: fade-in-up 1s ease-out both;
+    }
+
+    /* --- Grid / Cards dinámicas --- */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin: 3rem 0;
+    }
+
+    .partner-card {
+      position: relative;
+      padding: 2.5rem 2rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
+        linear-gradient(135deg, var(--magenta), var(--lila));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease;
+      overflow: hidden;
+      animation: fade-in-up 0.6s ease-out both;
+    }
+
+    .partner-card:nth-child(2) { animation-delay: 0.15s; }
+    .partner-card:nth-child(3) { animation-delay: 0.3s; }
+
+    .partner-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 0, 144, 0.05), rgba(192, 128, 255, 0.05));
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      border-radius: var(--radius);
+    }
+
+    .partner-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: var(--magenta);
+      box-shadow: 0 30px 60px -15px rgba(255, 0, 144, 0.35);
+    }
+
+    .partner-card:hover::before { opacity: 1; }
+
+    .partner-card header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .method-badge {
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius);
+      background: rgba(255, 128, 192, 0.10);
+      border: 1px solid var(--rosa);
+      color: var(--rosa);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .partner-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--texto);
+    }
+
+    .partner-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.7;
+    }
+
+    .partner-card code {
+      color: var(--magenta);
+      font-size: 0.85rem;
+    }
+
+    .partner-card strong { color: var(--texto); }
+
+    .partner-card footer {
+      margin-top: auto;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 128, 192, 0.15);
+    }
+
+    .partner-card a.btn {
+      display: inline-block;
+      width: 100%;
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--magenta) 0%, var(--rosa) 100%);
+      border: none;
+      color: var(--azul-marino);
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 10px 25px -5px rgba(255, 0, 144, 0.3);
+    }
+
+    .partner-card a.btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 20px 40px -10px rgba(255, 0, 144, 0.5);
+      filter: brightness(1.1);
+    }
+
+    /* --- Explainer dinámico --- */
+    .explainer {
+      margin-top: 4rem;
+      padding: 3rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
+        linear-gradient(135deg, var(--magenta), var(--lila));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      animation: fade-in-up 0.8s ease-out both;
+    }
+
+    .explainer h3 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      color: var(--texto);
+    }
+
+    .explainer p, .explainer li {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .explainer ul {
+      margin-top: 1rem;
+      padding-left: 1.25rem;
+    }
+
+    .explainer li { margin-bottom: 0.5rem; }
+
+    .explainer code {
+      color: var(--magenta);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.1rem 0.4rem;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .explainer { padding: 1.5rem; }
+    }
   </style>
 </head>
 <body>
+  <div class="mesh-bg"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
   <header class="hero">
     <div class="container">
-      <span class="badge b-blue" style="font-size: 0.9rem;">Reto 09: Radar Cultural • Ecosistema Federado</span>
+      <span class="badge">Reto 09 Radar Cultural Ecosistema Federado</span>
       <h1>Portales de Socios Culturales Simulados</h1>
-      <p>Entorno de demostración con 3 sitios web independientes que publican datos abiertos mediante 3 métodos diferentes.</p>
+      <p>Entorno de demostracion con 3 sitios web independientes que publican datos abiertos mediante 3 metodos diferentes.</p>
     </div>
   </header>
 
   <main class="container">
     <div class="grid">
-      <!-- Socio 1 -->
       <article class="partner-card">
         <header>
-          <span class="badge b-blue">Método 1: Microdatos en HTML</span>
-          <h3>Teatro Principal de Puebla</h3>
+          <span class="method-badge">Metodo 1 Microdatos HTML</span>
         </header>
-        <p>Publicación semántica descentralizada incrustando <code>schema:TheaterEvent</code> en el código HTML de cada página.</p>
-        <p>🏛️ Enlazado con <strong>Wikidata Q18286474</strong></p>
+        <h3>Teatro Principal de Puebla</h3>
+        <p>Publicacion semantica descentralizada incrustando schema:TheaterEvent en el HTML de cada pagina.</p>
+        <p>Lugar: Teatro Principal de Puebla.</p>
         <footer>
-          <a href="/teatro/" role="button" class="contrast" style="width: 100%;">Visitar Portal del Teatro ➔</a>
+          <a href="/teatro/" class="btn">Visitar Portal del Teatro</a>
         </footer>
       </article>
 
-      <!-- Socio 2 -->
       <article class="partner-card">
         <header>
-          <span class="badge b-green">Método 2: Archivos Descargables</span>
-          <h3>Festival de Jazz Puebla</h3>
+          <span class="method-badge">Metodo 2 Archivos Descargables</span>
         </header>
-        <p>Exposición de archivos descargables <code>/events.json</code> (JSON-LD) y <code>/events.csv</code>. Demuestra el modelo de <strong>Evento Complejo</strong> (SuperEvent con subEvent).</p>
-        <p>🏛️ Recintos enlazados con <strong>Wikidata Q119853713</strong></p>
+        <h3>Festival de Jazz Puebla</h3>
+        <p>Exposicion de archivos descargables events.json (JSON-LD) y events.csv. Modelo de evento complejo con super-evento y sub-eventos.</p>
+        <p>Recintos: Complejo Cultural Universitario BUAP, Museo Amparo, Casa de la Cultura de Puebla.</p>
         <footer>
-          <a href="/festival/" role="button" class="primary" style="width: 100%;">Visitar Portal del Festival ➔</a>
+          <a href="/festival/" class="btn">Visitar Portal del Festival</a>
         </footer>
       </article>
 
-      <!-- Socio 3 -->
       <article class="partner-card">
         <header>
-          <span class="badge b-pink">Método 3: Widget Integrado</span>
-          <h3>Museo Universitario (BUAP)</h3>
+          <span class="method-badge">Metodo 3 Widget Integrado</span>
         </header>
-        <p>Portal cultural que integra el script del <strong>Widget JS de Radar Cultural</strong> (estilo Hinto) para envío directo de fichas de exposiciones.</p>
-        <p>🏛️ Enlazado con <strong>Wikidata Q18635037</strong></p>
+        <h3>Museo Universitario BUAP</h3>
+        <p>Integra el Widget JS de Radar Cultural para envio directo de fichas de exposiciones.</p>
+        <p>Lugar: Museo Universitario Casa de los Munecos.</p>
         <footer>
-          <a href="/museo/" role="button" class="secondary" style="width: 100%;">Visitar Portal del Museo ➔</a>
+          <a href="/museo/" class="btn">Visitar Portal del Museo</a>
         </footer>
       </article>
     </div>
 
-    <section style="margin-top: 3rem; padding: 1.5rem; background: #f8fafc; border-radius: 12px; border: 1px solid #cbd5e1;">
-      <h3>🎯 ¿Cómo interactúa el Agregador (Radar Cultural)?</h3>
-      <p>El agregador central (Radar Cultural) no depende de que los socios utilicen el mismo software o CMS. A través de su módulo <strong>Harvester</strong>:</p>
+    <section class="explainer">
+      <h3>Como interactua el Agregador Radar Cultural</h3>
+      <p>El agregador central no depende de que los socios utilicen el mismo software o CMS. A traves de su modulo Harvester:</p>
       <ul>
-        <li>Ejecuta un <strong>web crawler</strong> sobre <code>/teatro/</code> y extrae el JSON-LD del HTML.</li>
-        <li>Consume el <strong>feed descargable</strong> de <code>/festival/events.json</code> y reconstruye el árbol jerárquico de sub-eventos.</li>
-        <li>Recibe por <strong>API webhook</strong> las publicaciones instantáneas provenientes del widget de <code>/museo/</code>.</li>
+        <li>Ejecuta un web crawler sobre /teatro/ y extrae el JSON-LD del HTML.</li>
+        <li>Consume el feed descargable de /festival/events.json y reconstruye el arbol jerarquico de sub-eventos.</li>
+        <li>Recibe por API webhook las publicaciones instantaneas provenientes del widget de /museo/.</li>
       </ul>
     </section>
   </main>
+
+  <script>
+    const bg = document.querySelector('.mesh-bg');
+    window.addEventListener('scroll', () => {
+      const offset = window.pageYOffset * 0.4;
+      bg.style.transform = 'translateY(' + offset + 'px)';
+    });
+  </script>
 </body>
 </html>

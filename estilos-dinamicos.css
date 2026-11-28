@@ -1,0 +1,244 @@
+/* ============================================================
+   Efectos de interfaz dinamica - CoAfina
+   Paleta:
+   magenta    #FF0090
+   rosa       #FF80C0
+   lila       #C080FF
+   azul real  #0033CC
+   azul marino#000044
+   ============================================================ */
+
+:root {
+  --color-magenta: #FF0090;
+  --color-rosa: #FF80C0;
+  --color-lila: #C080FF;
+  --color-azul-real: #0033CC;
+  --color-azul-marino: #000044;
+
+  --transicion-suave: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ------------------------------------------------------------------
+   1. .btn-dynamic - Boton con gradiente animado, brillo en hover
+   ------------------------------------------------------------------ */
+.btn-dynamic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  color: #ffffff;
+  background: linear-gradient(
+    135deg,
+    var(--color-magenta),
+    var(--color-rosa),
+    var(--color-lila),
+    var(--color-azul-real)
+  );
+  background-size: 300% 300%;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  animation: gradiente-animado 5s ease infinite;
+  transition: transform var(--transicion-suave), box-shadow 0.3s ease;
+  outline: none;
+}
+
+.btn-dynamic:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 24px rgba(255, 128, 192, 0.65),
+              0 0 48px rgba(192, 128, 255, 0.45);
+}
+
+.btn-dynamic:active {
+  transform: scale(0.96);
+}
+
+/* Capa de brillo adicional que se enciende en el hover */
+.btn-dynamic::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    var(--color-lila),
+    var(--color-azul-real),
+    var(--color-azul-marino)
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+  filter: blur(8px);
+}
+
+.btn-dynamic:hover::before {
+  opacity: 0.8;
+}
+
+@keyframes gradiente-animado {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* ------------------------------------------------------------------
+   2. .card-dynamic - Tarjeta con borde degradado animado, sombra
+   que cambia en hover y escala ligera al entrar
+   ------------------------------------------------------------------ */
+.card-dynamic {
+  position: relative;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  padding: 28px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 51, 204, 0.10),
+              0 2px 6px rgba(0, 0, 68, 0.06);
+  transition: transform var(--transicion-suave), box-shadow var(--transicion-suave);
+}
+
+/* Borde degradado animado alrededor de la tarjeta */
+.card-dynamic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(
+    135deg,
+    var(--color-magenta),
+    var(--color-rosa),
+    var(--color-lila),
+    var(--color-azul-real),
+    var(--color-azul-marino)
+  );
+  background-size: 300% 300%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: borde-animado 5s ease infinite;
+}
+
+.card-dynamic > * {
+  position: relative;
+  z-index: 1;
+}
+
+.card-dynamic:hover {
+  transform: scale(1.03);
+  box-shadow: 0 14px 36px rgba(192, 128, 255, 0.38),
+              0 0 28px rgba(255, 0, 144, 0.22),
+              0 6px 12px rgba(0, 0, 68, 0.12);
+}
+
+@keyframes borde-animado {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* ------------------------------------------------------------------
+   3. .fade-in-up - Entrada de elementos: opacidad + translateY
+   ------------------------------------------------------------------ */
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fade-in-up 0.75s ease forwards;
+}
+
+.fade-in-up.delay-1 { animation-delay: 0.15s; }
+.fade-in-up.delay-2 { animation-delay: 0.30s; }
+.fade-in-up.delay-3 { animation-delay: 0.45s; }
+
+@keyframes fade-in-up {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ------------------------------------------------------------------
+   4. .pulse-glow - Brillo pulsante suave
+   ------------------------------------------------------------------ */
+.pulse-glow {
+  animation: pulse-glow 3.5s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 14px rgba(255, 0, 144, 0.35),
+                0 0 28px rgba(192, 128, 255, 0.20);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(255, 0, 144, 0.65),
+                0 0 56px rgba(192, 128, 255, 0.45);
+  }
+}
+
+/* ------------------------------------------------------------------
+   5. Contenedor parallax - Se mueve ligeramente al hacer scroll
+   transform: translateY con factor 0.5
+   ------------------------------------------------------------------ */
+.parallax-container {
+  position: relative;
+  will-change: transform;
+}
+
+/* Animacion impulsada por scroll (CSS puro, navegadores modernos).
+   El elemento se desplaza a 0.5x de la velocidad de scroll. */
+.parallax-container {
+  animation: parallax-move linear both;
+  animation-timeline: scroll();
+  animation-range: 0 200vh;
+}
+
+@keyframes parallax-move {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(50vh * 0.5));
+  }
+}
+
+/* Variante con propiedad personalizada para control via JS (opcional).
+   Asigna --parallax-y desde JavaScript segun window.scrollY * 0.5. */
+.parallax-container.manual {
+  transform: translateY(var(--parallax-y, 0));
+  transition: transform 0.1s ease-out;
+}
+
+/* Utilidad opcional para reducir movimiento si el usuario lo prefiere */
+@media (prefers-reduced-motion: reduce) {
+  .btn-dynamic,
+  .card-dynamic,
+  .fade-in-up,
+  .pulse-glow,
+  .parallax-container {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fade-in-up {
+    opacity: 1;
+    transform: none;
+  }
+}

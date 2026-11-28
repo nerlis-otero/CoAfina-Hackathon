@@ -3,63 +3,289 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Museo Universitario Casa de los Muñecos | Exposiciones</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <title>Museo Universitario Casa de los Munecos | Exposiciones</title>
   <style>
-    :root { --pico-font-family: 'Segoe UI', system-ui, sans-serif; --pico-primary: #831843; }
-    header.hero { background: linear-gradient(135deg, #500724 0%, #831843 100%); color: white; padding: 3rem 1rem; margin-bottom: 2rem; border-radius: 0 0 1rem 1rem; }
-    .badge-method { background: #fce7f3; color: #9d174d; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.85rem; font-weight: 600; display: inline-block; }
-    .tag-wikidata { background: #fef3c7; color: #92400e; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; text-decoration: none; }
-    .exhibition-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.5rem; background: white; margin-bottom: 1.5rem; }
+    :root {
+      --magenta: #FF0090;
+      --rosa: #FF80C0;
+      --lila: #C080FF;
+      --azul-real: #0033CC;
+      --azul-marino: #000044;
+      --texto: #FFFFFF;
+      --muted: #C9C9C9;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--texto);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      background-color: var(--azul-marino);
+      overflow-x: hidden;
+    }
+
+    .mesh-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
+        radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
+        radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
+        var(--azul-marino);
+      background-size: 200% 200%;
+      animation: mesh-move 12s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes mesh-move {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.35;
+      z-index: -1;
+      will-change: transform;
+    }
+    .blob-1 {
+      width: 400px; height: 400px;
+      background: var(--magenta);
+      top: -100px; left: -100px;
+      animation: float-blob 10s ease-in-out infinite alternate;
+    }
+    .blob-2 {
+      width: 300px; height: 300px;
+      background: var(--lila);
+      bottom: -50px; right: -50px;
+      animation: float-blob 14s ease-in-out infinite alternate-reverse;
+    }
+    .blob-3 {
+      width: 250px; height: 250px;
+      background: var(--rosa);
+      top: 40%; left: 60%;
+      animation: float-blob 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes float-blob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -60px) scale(1.15); }
+    }
+
+    a { color: var(--magenta); text-decoration: none; }
+    a:hover { opacity: 0.85; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; position: relative; z-index: 1; }
+
+    header.hero { padding: 5rem 1rem 4rem; position: relative; overflow: hidden; }
+    header.hero::before {
+      content: '';
+      position: absolute;
+      inset: -50% -50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 128, 192, 0.15) 0%, transparent 45%);
+      z-index: -1;
+    }
+
+    .badge-method {
+      display: inline-block;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius);
+      background: rgba(255, 128, 192, 0.10);
+      border: 1px solid var(--rosa);
+      color: var(--rosa);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      animation: fade-in-up 0.6s ease-out both;
+    }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header.hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 50%, var(--azul-real) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: text-gradient 4s linear infinite;
+    }
+
+    @keyframes text-gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    header.hero p { color: var(--muted); font-size: 1.05rem; max-width: 640px; margin-bottom: 1rem; }
+
+    .exhibition-card {
+      position: relative;
+      padding: 2rem 1.75rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
+        linear-gradient(135deg, var(--magenta), var(--lila));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      margin-bottom: 1.5rem;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+      overflow: hidden;
+      animation: fade-in-up 0.5s ease-out both;
+    }
+
+    .exhibition-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 0, 144, 0.05), rgba(192, 128, 255, 0.05));
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      border-radius: var(--radius);
+    }
+
+    .exhibition-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--magenta);
+      box-shadow: 0 30px 60px -15px rgba(255, 0, 144, 0.35);
+    }
+
+    .exhibition-card:hover::before { opacity: 1; }
+
+    .exhibition-card header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge-event {
+      padding: 0.3rem 0.8rem;
+      border-radius: var(--radius);
+      background: rgba(255, 128, 192, 0.10);
+      border: 1px solid var(--rosa);
+      color: var(--rosa);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .exhibition-card h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.6rem; color: var(--texto); }
+    .exhibition-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .exhibition-card strong { color: var(--texto); }
+
+    .info-panel {
+      position: relative;
+      padding: 1.75rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
+        linear-gradient(135deg, var(--magenta), var(--lila));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      margin-top: 2rem;
+    }
+
+    .info-panel h3 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--texto); }
+    .info-panel p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.75rem; }
+
+    .callout {
+      padding: 1rem;
+      border-radius: var(--radius);
+      background: rgba(255, 128, 192, 0.08);
+      border: 1px solid rgba(255, 128, 192, 0.2);
+      color: #fce7f3;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+    .callout strong { color: var(--rosa); }
+
+    #radar-event-widget {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    @media (max-width: 640px) { .container { padding: 1rem; } }
   </style>
 </head>
 <body>
+  <div class="mesh-bg"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
   <header class="hero">
     <div class="container">
-      <p class="badge-method">Socio Simulado 3 • Método: Widget Interactivo Integrado</p>
-      <h1>Museo Universitario Casa de los Muñecos (BUAP)</h1>
-      <p>Emblema del arte barroco poblano del siglo XVIII. Integración vía componente Widget abierto.</p>
-      <a class="tag-wikidata" href="https://www.wikidata.org/wiki/Q18635037" target="_blank">🏛️ Wikidata: Q18635037 (Casa de los Muñecos)</a>
+      <span class="badge-method">Socio Simulado 3 Metodo: Widget Interactivo Integrado</span>
+      <h1>Museo Universitario Casa de los Munecos (BUAP)</h1>
+      <p>Emblema del arte barroco poblano del siglo XVIII. Integracion via componente Widget abierto.</p>
     </div>
   </header>
 
   <main class="container">
-    <div class="grid">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
       <div>
-        <h2>Exposición Temporal</h2>
+        <h2>Exposicion Temporal</h2>
         <article class="exhibition-card">
           <header>
-            <span class="badge-method">Exposición (schema:ExhibitionEvent)</span>
-            <h3>El Arte Virreinal y Novohispano en Puebla</h3>
-            <p><strong>Permanencia:</strong> 01 Dic 2026 - 28 Feb 2027</p>
+            <span class="badge-event">Exposicion schema:ExhibitionEvent</span>
           </header>
-          <p>Muestra curatorial con más de 80 piezas pictóricas y escultóricas de los siglos XVII y XVIII procedentes del acervo universitario.</p>
-          <p>📍 <strong>Lugar:</strong> 2 Norte 2, Centro Histórico de Puebla</p>
+          <h3>El Arte Virreinal y Novohispano en Puebla</h3>
+          <p><strong>Permanencia:</strong> 01 Dic 2026 - 28 Feb 2027</p>
+          <p>Muestra curatorial con mas de 80 piezas pictoricas y escultoricas de los siglos XVII y XVIII procedentes del acervo universitario.</p>
+          <p>Lugar: 2 Norte 2, Centro Historico de Puebla</p>
         </article>
 
-        <div style="padding: 1rem; background: #fff1f2; border-left: 4px solid #e11d48; border-radius: 4px;">
-          <strong>Ventaja del Widget:</strong> Es la forma más fácil de adopción para centros culturales que no tienen desarrolladores ni CMS moderno. Solo copian y pegan 2 líneas de código en su sitio web.<br>
-          <strong>Reto:</strong> Requiere que el usuario final o administrador pulse el botón de sincronización o cargue el widget en su navegador.
+        <div class="callout">
+          <strong>Ventaja del Widget:</strong> Es la forma mas facil de adopcion para centros culturales que no tienen desarrolladores ni CMS moderno. Solo copian y pegan 2 lineas de codigo en su sitio web.<br>
+          <strong>Reto:</strong> Requiere que el usuario final o administrador pulse el boton de sincronizacion o cargue el widget en su navegador.
         </div>
       </div>
 
       <div>
-        <h3>📡 Widget de Radar Cultural Integrado</h3>
-        <p>A continuación se muestra el widget real funcionando en este portal socio:</p>
-        
-        <!-- ==========================================================
-             MÉTODO 3: WIDGET INTEGRADO EN EL HTML DEL SOCIO
-             ========================================================== -->
-        <div id="radar-event-widget" 
-             data-partner-name="Museo Universitario Casa de los Muñecos" 
-             data-radar-api="http://127.0.0.1:8000">
-        </div>
+        <div class="info-panel">
+          <h3>Widget de Radar Cultural Integrado</h3>
+          <p>A continuacion se muestra el widget real funcionando en este portal socio:</p>
 
+          <div id="radar-event-widget"
+               data-partner-name="Museo Universitario Casa de los Munecos"
+               data-radar-api="http://127.0.0.1:8000">
+          </div>
+
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Script del Widget -->
   <script src="/widget/radar-widget.js"></script>
+
+  <script>
+    const bg = document.querySelector('.mesh-bg');
+    window.addEventListener('scroll', () => {
+      const offset = window.pageYOffset * 0.4;
+      bg.style.transform = 'translateY(' + offset + 'px)';
+    });
+  </script>
 </body>
 </html>

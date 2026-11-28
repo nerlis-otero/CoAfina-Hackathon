@@ -4,71 +4,338 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Festival Internacional de Jazz Puebla 2026 | Datos Abiertos</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <style>
-    :root { --pico-font-family: 'Segoe UI', system-ui, sans-serif; --pico-primary: #0284c7; }
-    header.hero { background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 100%); color: white; padding: 3rem 1rem; margin-bottom: 2rem; border-radius: 0 0 1rem 1rem; }
-    .badge-method { background: #dcfce7; color: #166534; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.85rem; font-weight: 600; display: inline-block; }
-    .tag-wikidata { background: #fef3c7; color: #92400e; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; text-decoration: none; }
-    .subevent-box { border-left: 3px solid #0284c7; padding-left: 1rem; margin-top: 1rem; background: #f8fafc; padding: 0.75rem; border-radius: 4px; }
+    :root {
+      --magenta: #FF0090;
+      --rosa: #FF80C0;
+      --lila: #C080FF;
+      --azul-real: #0033CC;
+      --azul-marino: #000044;
+      --texto: #FFFFFF;
+      --muted: #C9C9C9;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--texto);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      background-color: var(--azul-marino);
+      overflow-x: hidden;
+    }
+
+    .mesh-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
+        radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
+        radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
+        var(--azul-marino);
+      background-size: 200% 200%;
+      animation: mesh-move 12s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes mesh-move {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.35;
+      z-index: -1;
+      will-change: transform;
+    }
+    .blob-1 {
+      width: 400px; height: 400px;
+      background: var(--magenta);
+      top: -100px; left: -100px;
+      animation: float-blob 10s ease-in-out infinite alternate;
+    }
+    .blob-2 {
+      width: 300px; height: 300px;
+      background: var(--lila);
+      bottom: -50px; right: -50px;
+      animation: float-blob 14s ease-in-out infinite alternate-reverse;
+    }
+    .blob-3 {
+      width: 250px; height: 250px;
+      background: var(--rosa);
+      top: 40%; left: 60%;
+      animation: float-blob 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes float-blob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -60px) scale(1.15); }
+    }
+
+    a { color: var(--magenta); text-decoration: none; }
+    a:hover { opacity: 0.85; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; position: relative; z-index: 1; }
+
+    header.hero { padding: 5rem 1rem 4rem; position: relative; overflow: hidden; }
+    header.hero::before {
+      content: '';
+      position: absolute;
+      inset: -50% -50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 128, 192, 0.15) 0%, transparent 45%);
+      z-index: -1;
+    }
+
+    .badge-method {
+      display: inline-block;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius);
+      background: rgba(255, 128, 192, 0.10);
+      border: 1px solid var(--rosa);
+      color: var(--rosa);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      animation: fade-in-up 0.6s ease-out both;
+    }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header.hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 50%, var(--azul-real) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: text-gradient 4s linear infinite;
+    }
+
+    @keyframes text-gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    header.hero p { color: var(--muted); font-size: 1.05rem; max-width: 640px; margin-bottom: 1rem; }
+
+    .downloads { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--magenta) 0%, var(--rosa) 100%);
+      border: none;
+      color: var(--azul-marino);
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 10px 25px -5px rgba(255, 0, 144, 0.3);
+      animation: fade-in-up 0.7s ease-out both;
+    }
+
+    .btn-download:hover {
+      transform: scale(1.05);
+      box-shadow: 0 20px 40px -10px rgba(255, 0, 144, 0.5);
+      filter: brightness(1.1);
+    }
+
+    .card-event {
+      position: relative;
+      padding: 1.75rem 1.5rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
+        linear-gradient(135deg, var(--magenta), var(--lila));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      margin-bottom: 1.25rem;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+      overflow: hidden;
+      animation: fade-in-up 0.5s ease-out both;
+    }
+
+    .card-event::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 0, 144, 0.05), rgba(192, 128, 255, 0.05));
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      border-radius: var(--radius);
+    }
+
+    .card-event:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--magenta);
+      box-shadow: 0 30px 60px -15px rgba(255, 0, 144, 0.35);
+    }
+
+    .card-event:hover::before { opacity: 1; }
+
+    .card-event header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .badge-event {
+      padding: 0.3rem 0.8rem;
+      border-radius: var(--radius);
+      background: rgba(255, 128, 192, 0.10);
+      border: 1px solid var(--rosa);
+      color: var(--rosa);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card-event h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.6rem; color: var(--texto); }
+    .card-event p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .card-event strong { color: var(--texto); }
+    .date-chip { color: var(--magenta); font-weight: 600; font-size: 0.9rem; }
+
+    .subevent-box {
+      border-left: 3px solid var(--magenta);
+      padding-left: 1rem;
+      margin-top: 1rem;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+    }
+
+    .info-panel {
+      position: relative;
+      padding: 1.75rem;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
+        linear-gradient(135deg, var(--magenta), var(--lila));
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      margin-top: 2rem;
+    }
+
+    .info-panel h3 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--texto); }
+    .info-panel p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.75rem; }
+    .info-panel code {
+      color: var(--magenta);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.1rem 0.4rem;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+    }
+
+    .callout {
+      padding: 1rem;
+      border-radius: var(--radius);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+    .callout strong { color: #34d399; }
+
+    ul { margin-top: 0.75rem; padding-left: 1.25rem; color: var(--muted); }
+    li { margin-bottom: 0.4rem; }
+
+    @media (max-width: 640px) { .container { padding: 1rem; } }
   </style>
 </head>
 <body>
+  <div class="mesh-bg"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
   <header class="hero">
     <div class="container">
-      <p class="badge-method">Socio Simulado 2 • Método: Feeds y Archivos Abiertos Descargables</p>
-      <h1>Festival Internacional de Jazz y Tradiciones Puebla 2026</h1>
-      <p>Modelo de Evento Complejo: Un Super-Evento con múltiples Sub-Eventos distribuidos en varios recintos.</p>
-      <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-        <a href="events.json" role="button" class="contrast" download>📥 Descargar events.json (JSON-LD)</a>
-        <a href="events.csv" role="button" class="secondary" download>📊 Descargar events.csv (Open Data)</a>
+      <span class="badge-method">Socio Simulado 2 Metodo: Feeds y Archivos Abiertos Descargables</span>
+      <h1>Festival Internacional de Jazz Puebla 2026</h1>
+      <p>Modelo de Evento Complejo: Un Super-Evento con multiples Sub-Eventos distribuidos en varios recintos patrimoniales.</p>
+      <div class="downloads">
+        <a href="events.json" class="btn-download" download>Descargar events.json JSON-LD</a>
+        <a href="events.csv" class="btn-download" download>Descargar events.csv Open Data</a>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div class="grid">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
       <div>
-        <h2>Programación del Festival (Estructura Jerárquica)</h2>
-        <article>
+        <h2>Programacion del Festival</h2>
+        <p>El festival centraliza las siguientes actividades individuales (subEvent):</p>
+
+        <article class="card-event">
           <header>
-            <span class="badge-method">Super-Evento (schema:Festival)</span>
-            <h3>Festival de Jazz Puebla 2026</h3>
-            <p><strong>Periodo:</strong> Del 15 al 18 de Diciembre 2026</p>
+            <span class="badge-event">Super-Evento schema:Festival</span>
           </header>
-          
-          <p>El festival centraliza las siguientes actividades individuales (subEvent):</p>
+          <h3>Festival de Jazz Puebla 2026</h3>
+          <p><strong>Periodo:</strong> Del 15 al 18 de Diciembre 2026</p>
+          <p>Jazz contemporaneo, fusion latina y musica tradicional mexicana en recintos patrimoniales de Puebla.</p>
 
           <div class="subevent-box">
             <h4>1. Concierto Inaugural: Ensamble Latinoamericano</h4>
-            <p>📅 15 Dic 2026, 19:00 hrs | 📍 Complejo Cultural Universitario BUAP <a href="https://www.wikidata.org/wiki/Q119853713" class="tag-wikidata">Wikidata Q119853713</a></p>
+            <p><span class="date-chip">15 Dic 2026, 19:00 hrs</span> | Lugar: Complejo Cultural Universitario BUAP</p>
           </div>
 
           <div class="subevent-box">
-            <h4>2. Noche de Fusión y Jam Session</h4>
-            <p>📅 16 Dic 2026, 20:30 hrs | 📍 Museo Amparo <a href="https://www.wikidata.org/wiki/Q3328379" class="tag-wikidata">Wikidata Q3328379</a></p>
+            <h4>2. Noche de Fusion y Jam Session</h4>
+            <p><span class="date-chip">16 Dic 2026, 20:30 hrs</span> | Lugar: Museo Amparo</p>
           </div>
 
           <div class="subevent-box">
-            <h4>3. Masterclass: Armonía Moderna</h4>
-            <p>📅 17 Dic 2026, 11:00 hrs | 📍 Casa de la Cultura de Puebla <a href="https://www.wikidata.org/wiki/Q60768665" class="tag-wikidata">Wikidata Q60768665</a></p>
+            <h4>3. Masterclass: Armonia Moderna</h4>
+            <p><span class="date-chip">17 Dic 2026, 11:00 hrs</span> | Lugar: Casa de la Cultura de Puebla</p>
           </div>
         </article>
       </div>
 
       <div>
-        <h3>📡 Endpoint de Sincronización Automática</h3>
-        <p>Los organizadores de festivales pueden exponer un feed estático o generado dinámicamente por su CMS (WordPress/Drupal/etc.):</p>
-        <ul>
-          <li><code>GET /festival/events.json</code> (Estándar JSON-LD / schema.org con relación <code>subEvent</code>)</li>
-          <li><code>GET /festival/events.csv</code> (Tabular para interoperabilidad ágil)</li>
-        </ul>
-        <div style="padding: 1rem; background: #eff6ff; border-left: 4px solid #3b82f6; border-radius: 4px;">
-          <strong>Ventaja:</strong> Ingesta masiva de alto rendimiento. El agregador descarga todo el árbol de eventos de una sola llamada HTTP.<br>
-          <strong>Reto:</strong> El agregador debe procesar eventos anidados (super-eventos y sub-eventos).
+        <div class="info-panel">
+          <h3>Endpoint de Sincronizacion Automatica</h3>
+          <p>Los organizadores de festivales pueden exponer un feed estatico o generado dinamicamente por su CMS (WordPress/Drupal/etc.):</p>
+          <ul>
+            <li>GET /festival/events.json (Estandar JSON-LD schema.org con relacion subEvent)</li>
+            <li>GET /festival/events.csv (Tabular para interoperabilidad agil)</li>
+          </ul>
+          <div class="callout">
+            <strong>Ventaja:</strong> Ingesta masiva de alto rendimiento. El agregador descarga todo el arbol de eventos de una sola llamada HTTP.<br>
+            <strong>Reto:</strong> El agregador debe procesar eventos anidados (super-eventos y sub-eventos).
+          </div>
         </div>
       </div>
     </div>
   </main>
+
+  <script>
+    const bg = document.querySelector('.mesh-bg');
+    window.addEventListener('scroll', () => {
+      const offset = window.pageYOffset * 0.4;
+      bg.style.transform = 'translateY(' + offset + 'px)';
+    });
+  </script>
 </body>
 </html>

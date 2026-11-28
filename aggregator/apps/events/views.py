@@ -46,3 +46,20 @@ def public_event_page(request, slug):
             },
         )
     return response
+
+
+def agenda_view(request):
+    """Página pública de agenda con listado de eventos publicados."""
+    events = (
+        Event.objects.public()
+        .select_related('place', 'organizer')
+        .prefetch_related('categories')
+        .order_by('starts_at', 'title')
+    )
+    return render(
+        request,
+        'events/agenda.html',
+        {
+            'events': events,
+        },
+    )
