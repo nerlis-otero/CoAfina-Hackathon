@@ -24,9 +24,12 @@ def process_widget_submission(payload):
     if not event_data or not isinstance(event_data, dict):
         raise ValueError("El objeto 'event' es obligatorio en el payload")
 
+    if not event_data.get('organizer'):
+        event_data['organizer'] = {'@type': 'Organization', 'name': partner}
+
     event_obj, created = upsert_event_from_schema(
         event_data,
-        source_url=f"{source_url}#widget",
+        source_url=source_url,
         method_name='widget_push'
     )
 

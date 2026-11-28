@@ -3,6 +3,7 @@ from django.http import JsonResponse, HttpResponse
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
+from django.utils.html import escape
 
 from apps.events.models import Event
 from apps.catalog.models import Place
@@ -125,50 +126,63 @@ class HarvesterDashboardView(View):
         <tbody>
         """
         for ev in events:
-            place_name = ev.place.name if ev.place else "No asignado"
-            wikidata_link = f"<a href='https://www.wikidata.org/wiki/{ev.place.wikidata_id}' target='_blank'>🏛️ {ev.place.wikidata_id}</a>" if (ev.place and ev.place.wikidata_id) else "<span style='color: #94a3b8;'>N/A</span>"
+            place_name = escape(ev.place.name) if ev.place else "No asignado"
+            place_qid = escape(ev.place.wikidata_id) if (ev.place and ev.place.wikidata_id) else ""
+            wikidata_link = f"<a href='https://www.wikidata.org/wiki/{place_qid}' target='_blank'>🏛️ {place_qid}</a>" if place_qid else "<span style='color: #94a3b8;'>N/A</span>"
             
             method_labels = {
-                'html_microdata': ('Microdatos HTML', 'b-blue'),
+                'html_microdata': ('JSON-LD / Microdatos HTML', 'b-blue'),
                 'feed_json': ('Feed JSON-LD', 'b-green'),
                 'feed_csv': ('Feed CSV', 'b-green'),
                 'widget_push': ('Widget Push', 'b-pink'),
             }
-            m_label, m_cls = method_labels.get(ev.ingestion_method, (ev.ingestion_method or 'Manual', ''))
+            m_label, m_cls = method_labels.get(ev.ingestion_method, (escape(ev.ingestion_method or 'Manual'), ''))
             method_badge = f"<span class='badge {m_cls}'>📡 {m_label}</span> " if m_label else ""
 
-            extra_badges = f"{method_badge}<span class='badge b-blue'>{ev.schema_type}</span>"
+            extra_badges = f"{method_badge}<span class='badge b-blue'>{escape(ev.schema_type)}</span>"
             if ev.super_event_id:
-                extra_badges += f" <small style='color:#0284c7;'>↳ Sub-evento de: {ev.super_event.title[:28]}...</small>"
+                extra_badges += f" <small style='color:#0284c7;'>↳ Sub-evento de: {escape(ev.super_event.title[:28])}...</small>"
             elif ev.sub_events.count() > 0:
                 extra_badges += f" <span class='badge b-green'>📂 {ev.sub_events.count()} Sub-eventos</span>"
             
             work_info = ""
             if ev.work_performed_wikidata_id:
-                work_info += f"<br><small>🎭 Obra: <a href='https://www.wikidata.org/wiki/{ev.work_performed_wikidata_id}' target='_blank'>{ev.work_performed_name} ({ev.work_performed_wikidata_id})</a></small>"
+                w_qid = escape(ev.work_performed_wikidata_id)
+                work_info += f"<br><small>🎭 Obra: <a href='https://www.wikidata.org/wiki/{w_qid}' target='_blank'>{escape(ev.work_performed_name)} ({w_qid})</a></small>"
             if ev.performer_name:
                 if ev.performer_wikidata_id:
-                    work_info += f"<br><small>👥 Elenco: <a href='https://www.wikidata.org/wiki/{ev.performer_wikidata_id}' target='_blank'>{ev.performer_name} ({ev.performer_wikidata_id})</a></small>"
+                    p_qid = escape(ev.performer_wikidata_id)
+                    work_info += f"<br><small>👥 Elenco: <a href='https://www.wikidata.org/wiki/{p_qid}' target='_blank'>{escape(ev.performer_name)} ({p_qid})</a></small>"
                 else:
-                    work_info += f"<br><small>👥 Elenco: {ev.performer_name}</small>"
+                    work_info += f"<br><small>👥 Elenco: {escape(ev.performer_name)}</small>"
+            if ev.parent_org_wikidata_id:
+                po_qid = escape(ev.parent_org_wikidata_id)
+                work_info += f" <small>(<a href='https://www.wikidata.org/wiki/{po_qid}' target='_blank'>{escape(ev.parent_org_name or po_qid)}</a>)</small>"
 
-            source_link = f"<a href='{ev.source_url}' target='_blank'>{ev.source_url}</a>" if ev.source_url.startswith('http') else ev.source_url
+            safe_source = escape(ev.source_url)
+            if ev.source_url.startswith(('http://', 'https://')):
+                source_link = f"<a href='{safe_source}' target='_blank'>{safe_source}</a>"
+            else:
+                source_link = safe_source
+
+            safe_slug = escape(ev.slug)
+            safe_title = escape(ev.title)
 
             html += f"""
           <tr>
             <td>
               {extra_badges}<br>
-              <a href="/eventos/{ev.slug}/" target="_blank"><strong>{ev.title}</strong></a>{work_info}<br>
+              <a href="/eventos/{safe_slug}/" target="_blank"><strong>{safe_title}</strong></a>{work_info}<br>
               <small style="color: #64748b;">Fuente: {source_link}</small>
             </td>
             <td>{place_name}</td>
             <td>{wikidata_link}</td>
             <td>{ev.starts_at.strftime('%Y-%m-%d %H:%M') if ev.starts_at else 'N/A'}</td>
             <td>
-              <a href="/eventos/{ev.slug}/" target="_blank" class="badge" style="background:#f1f5f9;color:#0f172a;">Ficha Web</a>
-              <a href="/api/v1/events/{ev.slug}/schema/" target="_blank" class="badge b-blue">JSON-LD</a>
-              <a href="/api/v1/events/{ev.slug}/schema.rdf" target="_blank" class="badge b-green">RDF/XML</a>
-              <a href="/api/v1/events/{ev.slug}/calendar.ics" target="_blank" class="badge b-pink">iCal</a>
+              <a href="/eventos/{safe_slug}/" target="_blank" class="badge" style="background:#f1f5f9;color:#0f172a;">Ficha Web</a>
+              <a href="/api/v1/events/{safe_slug}/schema/" target="_blank" class="badge b-blue">JSON-LD</a>
+              <a href="/api/v1/events/{safe_slug}/schema.rdf" target="_blank" class="badge b-green">RDF/XML</a>
+              <a href="/api/v1/events/{safe_slug}/calendar.ics" target="_blank" class="badge b-pink">iCal</a>
             </td>
           </tr>
             """

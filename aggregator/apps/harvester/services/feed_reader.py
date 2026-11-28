@@ -39,6 +39,8 @@ def read_feed_events(url_or_path, content_text=None, format_type='json'):
                 '@type': row.get('type', 'Event'),
                 '@id': row.get('id'),
                 'name': row.get('title'),
+                'description': row.get('description', ''),
+                'superEvent': row.get('super_event') or None,
                 'startDate': row.get('starts_at'),
                 'endDate': row.get('ends_at'),
                 'location': {

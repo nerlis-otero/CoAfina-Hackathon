@@ -99,6 +99,11 @@
           "sameAs": "https://www.wikidata.org/wiki/Q18635037",
           "address": "2 Norte 2, Centro Histórico, Puebla, Pue."
         },
+        "organizer": {
+          "@type": "Organization",
+          "name": partnerName,
+          "sameAs": "https://www.wikidata.org/wiki/Q495032"
+        },
         "offers": {
           "@type": "Offer",
           "price": "40.00",

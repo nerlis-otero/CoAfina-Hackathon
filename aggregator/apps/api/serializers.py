@@ -93,6 +93,9 @@ class EventSerializer(serializers.ModelSerializer):
         fields = (
             'id',
             'slug',
+            'schema_type',
+            'ingestion_method',
+            'external_id',
             'title',
             'summary',
             'description',

@@ -191,11 +191,26 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
     performer_name = performer_data.get('name', '') if isinstance(performer_data, dict) else str(performer_data or '')
     performer_wikidata = extract_wikidata_id(performer_data.get('sameAs', '')) if isinstance(performer_data, dict) else ''
 
+    # Organización matriz (ej. BUAP Q495032 en performer.parentOrganization o en organizer.sameAs)
+    parent_org_name = ''
+    parent_org_wikidata = ''
+    if isinstance(performer_data, dict) and isinstance(performer_data.get('parentOrganization'), dict):
+        po = performer_data['parentOrganization']
+        parent_org_name = po.get('name', '')
+        parent_org_wikidata = extract_wikidata_id(po.get('sameAs', ''))
+    elif isinstance(organizer_data, dict) and organizer_data.get('sameAs'):
+        parent_org_name = organizer_data.get('name', '')
+        parent_org_wikidata = extract_wikidata_id(organizer_data.get('sameAs', ''))
+
     work_data = event_data.get('workPerformed', {})
     if isinstance(work_data, list) and work_data:
         work_data = work_data[0]
     work_name = work_data.get('name', '') if isinstance(work_data, dict) else str(work_data or '')
     work_wikidata = extract_wikidata_id(work_data.get('sameAs', '')) if isinstance(work_data, dict) else ''
+
+    # Resolver superEvent si viene como ID string (ej. desde CSV)
+    if not parent_event and isinstance(event_data.get('superEvent'), str) and event_data.get('superEvent'):
+        parent_event = Event.objects.filter(external_id=event_data['superEvent']).first()
 
     # Identificador único de origen para idempotencia
     origin_id = event_data.get('@id') or event_data.get('id') or f"{source_url}#{title}"
@@ -238,30 +253,47 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
             schema_type=schema_type,
             performer_name=performer_name,
             performer_wikidata_id=performer_wikidata,
+            parent_org_name=parent_org_name,
+            parent_org_wikidata_id=parent_org_wikidata,
             work_performed_name=work_name,
             work_performed_wikidata_id=work_wikidata,
         )
         event.save()
     else:
-        # Actualización idempotente
+        # Actualización idempotente (nunca sobrescribir campos ricos con vacíos si vienen de CSV)
         event.title = title
-        event.summary = summary
-        event.description = description
+        if description:
+            event.description = description
+            event.summary = summary
+        elif not event.description:
+            event.summary = summary
         event.starts_at = starts_at
-        event.ends_at = ends_at
-        event.place = place
+        if ends_at:
+            event.ends_at = ends_at
+        if place:
+            event.place = place
         event.source_url = clean_source_url
         event.external_id = origin_id
         event.ingestion_method = method_name
+        if organizer_name:
+            event.external_organizer_name = organizer_name
         event.admission_type = admission_type
         event.admission_options = admission_options
         event.schema_type = schema_type
         if parent_event:
             event.super_event = parent_event
-        event.performer_name = performer_name
-        event.performer_wikidata_id = performer_wikidata
-        event.work_performed_name = work_name
-        event.work_performed_wikidata_id = work_wikidata
+        if performer_name:
+            event.performer_name = performer_name
+        if performer_wikidata:
+            event.performer_wikidata_id = performer_wikidata
+        if parent_org_name:
+            event.parent_org_name = parent_org_name
+        if parent_org_wikidata:
+            event.parent_org_wikidata_id = parent_org_wikidata
+        if work_name:
+            event.work_performed_name = work_name
+        if work_wikidata:
+            event.work_performed_wikidata_id = work_wikidata
         if image_url and isinstance(image_url, str):
             event.image_url = image_url
         event.save()

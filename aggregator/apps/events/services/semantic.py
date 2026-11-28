@@ -129,7 +129,21 @@ def build_event_schema(event, request):
         perf = {'@type': 'PerformingGroup', 'name': event.performer_name}
         if event.performer_wikidata_id:
             perf['sameAs'] = f'https://www.wikidata.org/wiki/{event.performer_wikidata_id}'
+        if event.parent_org_wikidata_id:
+            perf['parentOrganization'] = {
+                '@type': 'Organization',
+                'name': event.parent_org_name or 'Organización Matriz',
+                'sameAs': f'https://www.wikidata.org/wiki/{event.parent_org_wikidata_id}',
+            }
         data['performer'] = perf
+    elif event.parent_org_wikidata_id:
+        data['organizer']['sameAs'] = f'https://www.wikidata.org/wiki/{event.parent_org_wikidata_id}'
+    if event.ingestion_method:
+        data['isBasedOn'] = {
+            '@type': 'CreativeWork',
+            'url': event.source_url,
+            'encodingFormat': event.ingestion_method,
+        }
     if event.work_performed_name:
         work = {'@type': 'CreativeWork', 'name': event.work_performed_name}
         if event.work_performed_wikidata_id:

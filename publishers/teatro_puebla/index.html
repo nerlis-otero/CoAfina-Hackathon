@@ -134,27 +134,41 @@
       <div>
         <h2>Cartelera en Cartelera (HTML público)</h2>
         
-        <!-- Tarjeta Evento 1 -->
-        <article class="card-event">
+        <!-- Tarjeta Evento 1 (Microdata W3C + JSON-LD) -->
+        <article class="card-event" itemscope itemtype="https://schema.org/TheaterEvent">
           <header>
             <span class="badge-method">Teatro Clásico</span>
-            <h3>Hamlet o la Memoria del Espejo</h3>
-            <p><strong>Fecha:</strong> 5 de Diciembre 2026, 19:00 hrs | <strong>Costo:</strong> $180 MXN</p>
+            <h3 itemprop="name">Hamlet o la Memoria del Espejo</h3>
+            <p>
+              <strong>Fecha:</strong> <time itemprop="startDate" datetime="2026-12-05T19:00:00-06:00">5 de Diciembre 2026, 19:00 hrs</time> | 
+              <span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                <strong>Costo:</strong> $<span itemprop="price">180.00</span> <span itemprop="priceCurrency">MXN</span>
+              </span>
+            </p>
           </header>
-          <p>Adaptación contemporánea de la tragedia de Shakespeare producida por la Compañía Titular de Teatro BUAP en el marco de la temporada de invierno.</p>
-          <p>📍 <strong>Lugar:</strong> Teatro Principal de Puebla (Centro Histórico)</p>
-          <p>👥 <strong>Compañía:</strong> Compañía Titular de Teatro BUAP (<a href="https://www.wikidata.org/wiki/Q495032" target="_blank" class="tag-wikidata">Institución: BUAP Q495032</a>)</p>
+          <p itemprop="description">Adaptación contemporánea de la tragedia de Shakespeare producida por la Compañía Titular de Teatro BUAP en el marco de la temporada de invierno.</p>
+          <p itemprop="location" itemscope itemtype="https://schema.org/Place">
+            📍 <strong>Lugar:</strong> <span itemprop="name">Teatro Principal de Puebla</span> (Centro Histórico)
+            <link itemprop="sameAs" href="https://www.wikidata.org/wiki/Q18286474">
+          </p>
+          <p itemprop="performer" itemscope itemtype="https://schema.org/PerformingGroup">
+            👥 <strong>Compañía:</strong> <span itemprop="name">Compañía Titular de Teatro BUAP</span>
+            (<span itemprop="parentOrganization" itemscope itemtype="https://schema.org/Organization"><a itemprop="sameAs" href="https://www.wikidata.org/wiki/Q495032" target="_blank" class="tag-wikidata">Institución: BUAP Q495032</a></span>)
+          </p>
         </article>
 
-        <!-- Tarjeta Evento 2 -->
-        <article class="card-event">
+        <!-- Tarjeta Evento 2 (Microdata W3C + JSON-LD) -->
+        <article class="card-event" itemscope itemtype="https://schema.org/DanceEvent">
           <header>
             <span class="badge-method">Danza Folklórica</span>
-            <h3>Gala Tradicional: Ballet Folklórico de Puebla</h3>
-            <p><strong>Fecha:</strong> 12 de Diciembre 2026, 18:00 hrs | <strong>Entrada Gratuita</strong></p>
+            <h3 itemprop="name">Gala Tradicional: Ballet Folklórico de Puebla</h3>
+            <p><strong>Fecha:</strong> <time itemprop="startDate" datetime="2026-12-12T18:00:00-06:00">12 de Diciembre 2026, 18:00 hrs</time> | <strong>Entrada Gratuita</strong></p>
           </header>
-          <p>Muestra magistral de sones y danzas poblanas representativas.</p>
-          <p>📍 <strong>Lugar:</strong> Teatro Principal de Puebla</p>
+          <p itemprop="description">Muestra magistral de sones y danzas poblanas representativas.</p>
+          <p itemprop="location" itemscope itemtype="https://schema.org/Place">
+            📍 <strong>Lugar:</strong> <span itemprop="name">Teatro Principal de Puebla</span>
+            <link itemprop="sameAs" href="https://www.wikidata.org/wiki/Q18286474">
+          </p>
         </article>
       </div>
 

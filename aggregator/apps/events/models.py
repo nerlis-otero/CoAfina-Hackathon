@@ -210,6 +210,8 @@ class Event(models.Model):
     ingestion_method = models.CharField(max_length=32, blank=True, db_index=True)
     performer_name = models.CharField(max_length=255, blank=True)
     performer_wikidata_id = models.CharField(max_length=32, blank=True)
+    parent_org_name = models.CharField(max_length=255, blank=True)
+    parent_org_wikidata_id = models.CharField(max_length=32, blank=True)
     work_performed_name = models.CharField(max_length=255, blank=True)
     work_performed_wikidata_id = models.CharField(max_length=32, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
