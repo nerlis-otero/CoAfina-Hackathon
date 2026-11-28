@@ -19,7 +19,7 @@
       "location": {
         "@type": "Place",
         "name": "Centro Histórico de Puebla",
-        "sameAs": "https://www.wikidata.org/wiki/Q149153"
+        "sameAs": "https://www.wikidata.org/wiki/Q3848455"
       },
       "subEvent": [
         {
@@ -32,7 +32,7 @@
           "location": {
             "@type": "Place",
             "name": "Complejo Cultural Universitario BUAP (CCU)",
-            "sameAs": "https://www.wikidata.org/wiki/Q25405021",
+            "sameAs": "https://www.wikidata.org/wiki/Q119853713",
             "address": {
               "@type": "PostalAddress",
               "streetAddress": "Vía Atlixcáyotl 2299",
