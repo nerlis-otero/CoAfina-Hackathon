@@ -14,7 +14,7 @@
       "organizer": {
         "@type": "Organization",
         "name": "Comité Organizador del Festival de Jazz de Puebla",
-        "url": "https://jazzpuebla.org"
+        "url": "http://127.0.0.1:5000/festival/"
       },
       "location": {
         "@type": "Place",
@@ -43,8 +43,8 @@
           },
           "performer": {
             "@type": "MusicGroup",
-            "name": "Ensamble Jazz México",
-            "sameAs": "https://www.wikidata.org/wiki/Q3192080"
+            "name": "Orquesta Sinfónica BUAP",
+            "sameAs": "https://www.wikidata.org/wiki/Q495032"
           },
           "offers": {
             "@type": "Offer",
@@ -62,11 +62,11 @@
           "endDate": "2026-12-16T23:30:00-06:00",
           "location": {
             "@type": "Place",
-            "name": "Teatro de la Ciudad de Puebla",
-            "sameAs": "https://www.wikidata.org/wiki/Q56377854",
+            "name": "Museo Amparo",
+            "sameAs": "https://www.wikidata.org/wiki/Q3328379",
             "address": {
               "@type": "PostalAddress",
-              "streetAddress": "Av. Don Juan de Palafox y Mendoza 14",
+              "streetAddress": "2 Sur 708, Centro Histórico",
               "addressLocality": "Puebla",
               "addressRegion": "Puebla",
               "addressCountry": "MX"
@@ -88,8 +88,8 @@
           "endDate": "2026-12-17T14:00:00-06:00",
           "location": {
             "@type": "Place",
-            "name": "Casa de la Cultura Pedro Ángel Palou Pérez",
-            "sameAs": "https://www.wikidata.org/wiki/Q56377840"
+            "name": "Casa de la Cultura de Puebla",
+            "sameAs": "https://www.wikidata.org/wiki/Q60768665"
           },
           "offers": {
             "@type": "Offer",
