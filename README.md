@@ -1,0 +1,94 @@
+# 📡 Reto 09: Radar Cultural — Ecosistema de Datos Abiertos de Eventos
+
+Prototipo funcional de un **ecosistema federado de datos abiertos culturales**, alineado con el *Open Event Data Manifesto*, **Schema.org** y **Wikidata**.
+
+Permite que múltiples instituciones culturales publiquen sus carteleras de forma autónoma utilizando **3 métodos diferentes**, mientras un agregador central (**Radar Cultural**, basado en [Radar Community](https://github.com/Radar-Cultural/radar-community)) los recopila, deduplica, enlaza con entidades de autoridad en Wikidata y los redistribuye en formatos abiertos.
+
+---
+
+## 🏗️ Arquitectura del Monorepo
+
+```text
+CoAfina-Hackathon/
+├── aggregator/          # Agregador central (Django + DRF + Motor Harvester)
+│   ├── apps/
+│   │   ├── events/      # Modelo de eventos complejos (superEvent / subEvent) y Schema.org
+│   │   ├── catalog/     # Recintos (Place) enlazados a Wikidata, categorías y públicos
+│   │   ├── harvester/   # Ingesta multiformato (Crawler HTML, Lector Feeds, Receptor Widget)
+│   │   └── api/         # API REST + JSON-LD + RDF/XML + iCalendar
+├── publishers/          # Red de 3 sitios socios simulados (Puebla, México)
+│   ├── teatro_puebla/   # Socio 1: Microdatos Schema.org / JSON-LD en el HTML
+│   ├── festival_puebla/ # Socio 2: Archivos descargables (events.json / events.csv)
+│   ├── museo_buap/      # Socio 3: Widget JS interactivo incrustado
+│   └── serve.py         # Servidor multi-sitio unificado (puerto 5000)
+├── widget/              # Script JS reutilizable del widget embebible (estilo Hinto)
+└── README.md
+```
+
+---
+
+## 🎭 Los 3 Socios Simulados y los 3 Métodos de Publicación
+
+| Socio Simulado | Recinto / Contexto Real | Método Demostrado | Entidad en Wikidata |
+|---|---|---|---|
+| **1. Teatro Principal de Puebla** | Obra *Hamlet* y Gala Folklórica | **Microdatos / JSON-LD en HTML** (`<script type="application/ld+json">`) | [`Q18286474`](https://www.wikidata.org/wiki/Q18286474) |
+| **2. Festival Internacional de Jazz** | Evento complejo multisede (SuperEvento + 3 SubEventos) | **Archivos Descargables Abiertos** (`/events.json` y `/events.csv`) | [`Q119853713`](https://www.wikidata.org/wiki/Q119853713) (CCU) · [`Q3328379`](https://www.wikidata.org/wiki/Q3328379) (Museo Amparo) · [`Q60768665`](https://www.wikidata.org/wiki/Q60768665) (Casa de la Cultura) |
+| **3. Museo Casa de los Muñecos (BUAP)** | Exposición *Arte Virreinal y Novohispano* | **Widget JS Embebible** (`radar-widget.js` vía API Push) | [`Q18635037`](https://www.wikidata.org/wiki/Q18635037) · [`Q495032`](https://www.wikidata.org/wiki/Q495032) (BUAP) |
+
+---
+
+## 🔗 Complementariedad: Schema.org + Wikidata en Eventos Complejos
+
+- **`Schema.org`** describe la logística temporal y comercial: `startDate`, `endDate`, `eventStatus`, `offers` (`MXN`), `subEvent` y `superEvent`.
+- **`Wikidata`** provee la autoridad permanente sin ambigüedades mediante `sameAs`:
+  - Recintos patrimoniales verificados (`Q18286474`, `Q18635037`, `Q119853713`, `Q3328379`, `Q60768665`, `Q3848455`).
+  - Obras artísticas y autores (`Hamlet` [`Q41567`](https://www.wikidata.org/wiki/Q41567), William Shakespeare [`Q692`](https://www.wikidata.org/wiki/Q692)).
+  - Instituciones organizadoras (`BUAP` [`Q495032`](https://www.wikidata.org/wiki/Q495032)).
+
+---
+
+## 🚀 Cómo ejecutar el proyecto localmente
+
+Necesitarás **Python 3.11+** y **2 terminales** abiertas en la raíz del proyecto:
+
+### Terminal 1: Levantar los 3 Sitios Socios Simulados (Puerto 5000)
+```powershell
+python publishers/serve.py
+```
+- **Portal de socios:** http://127.0.0.1:5000/
+- **Teatro (Microdatos):** http://127.0.0.1:5000/teatro/
+- **Festival (Feeds JSON-LD / CSV):** http://127.0.0.1:5000/festival/
+- **Museo (Widget):** http://127.0.0.1:5000/museo/
+
+### Terminal 2: Levantar el Agregador Radar Cultural (Puerto 8000)
+```powershell
+# 1. Crear entorno virtual e instalar dependencias (solo la primera vez)
+python -m venv aggregator\.venv
+.\aggregator\.venv\Scripts\python -m pip install -r aggregator\requirements.txt
+
+# 2. Aplicar migraciones
+.\aggregator\.venv\Scripts\python aggregator\manage.py migrate
+
+# 3. Iniciar el servidor
+.\aggregator\.venv\Scripts\python aggregator\manage.py runserver 8000
+```
+
+- **Panel visual de Ingesta (Harvester):** http://127.0.0.1:8000/harvester/
+- **API pública de eventos:** http://127.0.0.1:8000/api/v1/events/
+
+### ⚡ Recolección por CLI (Opcional)
+Para ejecutar el motor `harvester` directamente desde la consola (con detección idempotente de cambios y cero duplicados):
+```powershell
+.\aggregator\.venv\Scripts\python aggregator\manage.py harvest_events
+```
+
+---
+
+## 📡 Endpoints de Datos Abiertos por Evento
+
+Cada evento cosechado en Radar Cultural queda expuesto automáticamente en múltiples formatos interoperables:
+
+- **Ficha Web HTML:** `/eventos/<slug>/`
+- **Schema.org JSON-LD:** `/api/v1/events/<slug>/schema/`
+- **Grafo Semántico RDF/XML:** `/api/v1/events/<slug>/schema.rdf`
+- **Calendario iCalendar:** `/api/v1/events/<slug>/calendar.ics`
