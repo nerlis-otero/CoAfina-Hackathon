@@ -95,7 +95,7 @@
         "location": {
           "@type": "Place",
           "name": "Museo Universitario Casa de los Muñecos BUAP",
-          "sameAs": "https://www.wikidata.org/wiki/Q56377848",
+          "sameAs": "https://www.wikidata.org/wiki/Q18635037",
           "address": "2 Norte 2, Centro Histórico, Puebla, Pue."
         },
         "offers": {
