@@ -198,6 +198,18 @@ class Event(models.Model):
         related_name='published_events',
     )
     published_at = models.DateTimeField(null=True, blank=True, editable=False, db_index=True)
+    super_event = models.ForeignKey(
+        'self',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='sub_events',
+    )
+    schema_type = models.CharField(max_length=64, default='Event', blank=True)
+    performer_name = models.CharField(max_length=255, blank=True)
+    performer_wikidata_id = models.CharField(max_length=32, blank=True)
+    work_performed_name = models.CharField(max_length=255, blank=True)
+    work_performed_wikidata_id = models.CharField(max_length=32, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True, db_index=True)
 

@@ -111,7 +111,7 @@ def build_event_schema(event, request):
     event_zone = ZoneInfo(event.time_zone) if event.time_zone else UTC
     data = {
         '@context': 'https://schema.org',
-        '@type': 'Event',
+        '@type': event.schema_type or 'Event',
         '@id': f'urn:uuid:{event.id}',
         'url': event_url,
         'name': event.title,
@@ -125,6 +125,23 @@ def build_event_schema(event, request):
         'offers': _offers(event, event_url),
         'subjectOf': event.source_url,
     }
+    if event.performer_name:
+        perf = {'@type': 'PerformingGroup', 'name': event.performer_name}
+        if event.performer_wikidata_id:
+            perf['sameAs'] = f'https://www.wikidata.org/wiki/{event.performer_wikidata_id}'
+        data['performer'] = perf
+    if event.work_performed_name:
+        work = {'@type': 'CreativeWork', 'name': event.work_performed_name}
+        if event.work_performed_wikidata_id:
+            work['sameAs'] = f'https://www.wikidata.org/wiki/{event.work_performed_wikidata_id}'
+        data['workPerformed'] = work
+    if event.super_event_id:
+        data['superEvent'] = {
+            '@type': event.super_event.schema_type or 'Event',
+            '@id': f'urn:uuid:{event.super_event_id}',
+            'name': event.super_event.title,
+            'url': _absolute(request, 'public-event-page', slug=event.super_event.slug),
+        }
     if description_license := license_url(event.description_license):
         data['license'] = description_license
     if event.ends_at:
@@ -149,8 +166,25 @@ def build_event_schema(event, request):
     categories = list(event.categories.all())
     if categories:
         data['keywords'] = [category.name for category in categories]
-    schedule_items = list(event.schedule_items.all())
-    if schedule_items:
+    child_events = list(event.sub_events.all())
+    if child_events:
+        data['subEvent'] = [
+            {
+                '@type': child.schema_type or 'Event',
+                '@id': f'urn:uuid:{child.id}',
+                'name': child.title,
+                'startDate': child.starts_at.astimezone(event_zone).isoformat(),
+                **(
+                    {'endDate': child.ends_at.astimezone(event_zone).isoformat()}
+                    if child.ends_at
+                    else {}
+                ),
+                **({'location': _place_schema(child.place, child.location_details)} if child.place_id else {}),
+                'url': _absolute(request, 'public-event-page', slug=child.slug),
+            }
+            for child in child_events
+        ]
+    elif schedule_items := list(event.schedule_items.all()):
         data['subEvent'] = [
             {
                 '@type': 'Event',

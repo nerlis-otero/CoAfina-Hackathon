@@ -106,10 +106,27 @@ class HarvesterDashboardView(View):
         """
         for ev in events:
             place_name = ev.place.name if ev.place else "No asignado"
-            wikidata_link = f"<a href='https://www.wikidata.org/wiki/{ev.place.wikidata_id}' target='_blank'>🔗 {ev.place.wikidata_id}</a>" if (ev.place and ev.place.wikidata_id) else "<span style='color: #94a3b8;'>N/A</span>"
+            wikidata_link = f"<a href='https://www.wikidata.org/wiki/{ev.place.wikidata_id}' target='_blank'>🏛️ {ev.place.wikidata_id}</a>" if (ev.place and ev.place.wikidata_id) else "<span style='color: #94a3b8;'>N/A</span>"
+            
+            extra_badges = f"<span class='badge b-blue'>{ev.schema_type}</span>"
+            if ev.super_event_id:
+                extra_badges += f" <small style='color:#0284c7;'>↳ Sub-evento de: {ev.super_event.title[:28]}...</small>"
+            elif ev.sub_events.count() > 0:
+                extra_badges += f" <span class='badge b-green'>📂 {ev.sub_events.count()} Sub-eventos</span>"
+            
+            work_info = ""
+            if ev.work_performed_wikidata_id:
+                work_info += f"<br><small>🎭 Obra: <a href='https://www.wikidata.org/wiki/{ev.work_performed_wikidata_id}' target='_blank'>{ev.work_performed_name} ({ev.work_performed_wikidata_id})</a></small>"
+            if ev.performer_wikidata_id:
+                work_info += f"<br><small>👥 Elenco: <a href='https://www.wikidata.org/wiki/{ev.performer_wikidata_id}' target='_blank'>{ev.performer_name} ({ev.performer_wikidata_id})</a></small>"
+
             html += f"""
           <tr>
-            <td><strong>{ev.title}</strong><br><small style="color: #64748b;">{ev.source_url}</small></td>
+            <td>
+              {extra_badges}<br>
+              <strong>{ev.title}</strong>{work_info}<br>
+              <small style="color: #64748b;">Procedencia: {ev.source_url}</small>
+            </td>
             <td>{place_name}</td>
             <td>{wikidata_link}</td>
             <td>{ev.starts_at.strftime('%Y-%m-%d %H:%M') if ev.starts_at else 'N/A'}</td>

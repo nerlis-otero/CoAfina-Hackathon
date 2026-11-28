@@ -3,11 +3,13 @@ from django.contrib.sitemaps.views import index as sitemap_index
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 
+from django.views.generic import RedirectView
 from apps.events.views import public_event_page
 from apps.harvester.views import HarvesterDashboardView
 from radar_api.sitemaps import sitemaps
 
 urlpatterns = [
+    path('', RedirectView.as_view(url='/harvester/', permanent=False), name='home-redirect'),
     path('admin/', admin.site.urls),
     path('api/v1/', include('apps.api.urls')),
     path('api/v1/harvester/', include('apps.harvester.urls')),

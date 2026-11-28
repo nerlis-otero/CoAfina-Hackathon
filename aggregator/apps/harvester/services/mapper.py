@@ -155,10 +155,18 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
         price = str(offers.get('price', '0'))
         if price and price != '0' and price != '0.00':
             admission_type = Event.ADMISSION_PAID
-            admission_options = [{'name': offers.get('name', 'Entrada general'), 'price': price}]
+            admission_options = [{
+                'name': offers.get('name', 'Entrada general'),
+                'price': price,
+                'price_currency': offers.get('priceCurrency', 'MXN')
+            }]
     elif isinstance(offers, list) and offers:
         admission_type = Event.ADMISSION_PAID
-        admission_options = [{'name': o.get('name', 'Boleto'), 'price': str(o.get('price', '0'))} for o in offers]
+        admission_options = [{
+            'name': o.get('name', 'Boleto'),
+            'price': str(o.get('price', '0')),
+            'price_currency': o.get('priceCurrency', 'MXN')
+        } for o in offers]
 
     # Organizador externo
     organizer_data = event_data.get('organizer', {})
@@ -173,6 +181,21 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
     image_url = event_data.get('image', '')
     if isinstance(image_url, list) and image_url:
         image_url = image_url[0]
+
+    # Tipo ontológico Schema.org y enlaces Wikidata (Artista y Obra)
+    schema_type = str(event_data.get('@type', 'Event')).replace('schema:', '').strip()
+
+    performer_data = event_data.get('performer', {})
+    if isinstance(performer_data, list) and performer_data:
+        performer_data = performer_data[0]
+    performer_name = performer_data.get('name', '') if isinstance(performer_data, dict) else str(performer_data or '')
+    performer_wikidata = extract_wikidata_id(performer_data.get('sameAs', '')) if isinstance(performer_data, dict) else ''
+
+    work_data = event_data.get('workPerformed', {})
+    if isinstance(work_data, list) and work_data:
+        work_data = work_data[0]
+    work_name = work_data.get('name', '') if isinstance(work_data, dict) else str(work_data or '')
+    work_wikidata = extract_wikidata_id(work_data.get('sameAs', '')) if isinstance(work_data, dict) else ''
 
     # Identificador único de origen para idempotencia
     origin_id = event_data.get('@id') or event_data.get('id') or f"{source_url}#{title}"
@@ -206,6 +229,12 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
             created_by=user,
             published_by=user,
             published_at=timezone.now(),
+            super_event=parent_event,
+            schema_type=schema_type,
+            performer_name=performer_name,
+            performer_wikidata_id=performer_wikidata,
+            work_performed_name=work_name,
+            work_performed_wikidata_id=work_wikidata,
         )
         event.save()
     else:
@@ -218,12 +247,22 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
         event.place = place
         event.admission_type = admission_type
         event.admission_options = admission_options
+        event.schema_type = schema_type
+        if parent_event:
+            event.super_event = parent_event
+        if performer_name:
+            event.performer_name = performer_name
+        if performer_wikidata:
+            event.performer_wikidata_id = performer_wikidata
+        if work_name:
+            event.work_performed_name = work_name
+        if work_wikidata:
+            event.work_performed_wikidata_id = work_wikidata
         if image_url and isinstance(image_url, str):
             event.image_url = image_url
         event.save()
 
     # Asignar categoría según el @type de schema.org
-    schema_type = event_data.get('@type', 'Event')
     cat = get_or_create_category_from_schema_type(schema_type)
     event.categories.add(cat)
 
