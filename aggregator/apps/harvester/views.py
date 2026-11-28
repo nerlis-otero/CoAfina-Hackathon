@@ -124,16 +124,17 @@ class HarvesterDashboardView(View):
           <tr>
             <td>
               {extra_badges}<br>
-              <strong>{ev.title}</strong>{work_info}<br>
+              <a href="/eventos/{ev.slug}/" target="_blank"><strong>{ev.title}</strong></a>{work_info}<br>
               <small style="color: #64748b;">Procedencia: {ev.source_url}</small>
             </td>
             <td>{place_name}</td>
             <td>{wikidata_link}</td>
             <td>{ev.starts_at.strftime('%Y-%m-%d %H:%M') if ev.starts_at else 'N/A'}</td>
             <td>
-              <a href="/api/v1/events/{ev.slug}/?format=jsonld" target="_blank" class="badge b-blue">JSON-LD</a>
-              <a href="/api/v1/events/{ev.slug}/?format=rdf" target="_blank" class="badge b-green">RDF/XML</a>
-              <a href="/api/v1/events/{ev.slug}/?format=ics" target="_blank" class="badge b-pink">iCal</a>
+              <a href="/eventos/{ev.slug}/" target="_blank" class="badge" style="background:#f1f5f9;color:#0f172a;">Ficha Web</a>
+              <a href="/api/v1/events/{ev.slug}/schema/" target="_blank" class="badge b-blue">JSON-LD</a>
+              <a href="/api/v1/events/{ev.slug}/schema.rdf" target="_blank" class="badge b-green">RDF/XML</a>
+              <a href="/api/v1/events/{ev.slug}/calendar.ics" target="_blank" class="badge b-pink">iCal</a>
             </td>
           </tr>
             """

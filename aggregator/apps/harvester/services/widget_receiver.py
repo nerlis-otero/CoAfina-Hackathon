@@ -36,5 +36,5 @@ def process_widget_submission(payload):
         'title': event_obj.title,
         'action': 'created' if created else 'updated',
         'partner': partner,
-        'schema_url': f"/api/v1/events/{event_obj.slug}/?format=jsonld",
+        'schema_url': f"/api/v1/events/{event_obj.slug}/schema/",
     }
