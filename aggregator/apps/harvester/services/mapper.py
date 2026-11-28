@@ -1,0 +1,256 @@
+"""
+Mapper semántico: transforma objetos Schema.org JSON-LD en modelos de Radar Cultural.
+Soporta:
+- schema:Event, TheaterEvent, MusicEvent, DanceEvent, ExhibitionEvent, Festival
+- Vinculación semántica con Wikidata (QIDs) en Place y Organizer
+- Precios y ofertas (schema:Offer)
+- Identidad e idempotencia para evitar eventos duplicados
+"""
+
+import re
+from datetime import datetime
+from decimal import Decimal
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+
+from apps.accounts.models import User
+from apps.catalog.models import Category, Place
+from apps.events.models import Event, EventScheduleItem
+
+
+def get_or_create_harvester_user():
+    user, _ = User.objects.get_or_create(
+        username='harvester_bot',
+        defaults={
+            'email': 'harvester@radarcultural.mx',
+            'public_name': 'Recolector Automático de Datos Abiertos',
+            'bio': 'Bot de ingesta y federación de eventos culturales para Radar Cultural.',
+            'is_organizer': True,
+        }
+    )
+    return user
+
+
+def extract_wikidata_id(url_or_qid):
+    if not url_or_qid:
+        return ''
+    match = re.search(r'(Q\d+)', str(url_or_qid))
+    return match.group(1) if match else ''
+
+
+def get_or_create_place_from_schema(location_data):
+    if not location_data:
+        return None
+    if isinstance(location_data, str):
+        name = location_data
+        same_as = ''
+        address = ''
+        lat, lon = None, None
+    elif isinstance(location_data, dict):
+        name = location_data.get('name', 'Recinto Cultural')
+        same_as = location_data.get('sameAs', '')
+        addr = location_data.get('address')
+        if isinstance(addr, dict):
+            address = addr.get('streetAddress', '') or addr.get('addressLocality', '')
+        else:
+            address = str(addr or '')
+        geo = location_data.get('geo', {})
+        lat = geo.get('latitude') if isinstance(geo, dict) else None
+        lon = geo.get('longitude') if isinstance(geo, dict) else None
+    else:
+        return None
+
+    wikidata_id = extract_wikidata_id(same_as)
+    
+    # Buscar por wikidata_id o por nombre en Puebla
+    place = None
+    if wikidata_id:
+        place = Place.objects.filter(wikidata_id=wikidata_id).first()
+    if not place:
+        place = Place.objects.filter(name__iexact=name).first()
+
+    if not place:
+        place = Place(
+            name=name,
+            address=address[:500] if address else 'Centro Histórico',
+            locality='Puebla',
+            region='Puebla',
+            country_code='MX',
+            wikidata_id=wikidata_id,
+            same_as=same_as,
+        )
+        if lat and lon:
+            try:
+                place.latitude = Decimal(str(lat))
+                place.longitude = Decimal(str(lon))
+            except Exception:
+                pass
+        place.save()
+    else:
+        # Actualizar datos de autoridad si no estaban
+        dirty = False
+        if wikidata_id and not place.wikidata_id:
+            place.wikidata_id = wikidata_id
+            dirty = True
+        if same_as and not place.same_as:
+            place.same_as = same_as
+            dirty = True
+        if dirty:
+            place.save()
+
+    return place
+
+
+def get_or_create_category_from_schema_type(schema_type):
+    mapping = {
+        'TheaterEvent': ('Teatro', 'Artes escénicas y obras dramáticas'),
+        'MusicEvent': ('Música', 'Conciertos, recitales y música en vivo'),
+        'DanceEvent': ('Danza', 'Danza clásica, folklórica y contemporánea'),
+        'ExhibitionEvent': ('Exposiciones', 'Artes visuales, museos y patrimonio'),
+        'Festival': ('Festivales', 'Festivales multidisciplinarios y complejos'),
+        'EducationEvent': ('Talleres y Cursos', 'Formación artística y académica'),
+        'Event': ('Cultura General', 'Eventos culturales y artísticos'),
+    }
+    st = schema_type.replace('schema:', '').strip()
+    name, desc = mapping.get(st, ('Cultura General', 'Eventos culturales'))
+    
+    cat, _ = Category.objects.get_or_create(
+        name=name,
+        defaults={'description': desc, 'schema_type': f'https://schema.org/{st}'}
+    )
+    return cat
+
+
+def upsert_event_from_schema(event_data, source_url, method_name='desconocido', parent_event=None):
+    """
+    Inserta o actualiza un evento Schema.org en la base de datos de Radar Cultural.
+    Retorna (event_obj, created_boolean).
+    """
+    user = get_or_create_harvester_user()
+    
+    title = event_data.get('name') or event_data.get('title')
+    if not title:
+        raise ValueError("El evento carece de título/name")
+
+    description = event_data.get('description', '')
+    summary = description[:490] if description else title[:490]
+    
+    starts_at_str = event_data.get('startDate') or event_data.get('starts_at')
+    starts_at = parse_datetime(starts_at_str) if starts_at_str else None
+    if not starts_at:
+        starts_at = timezone.now() + timezone.timedelta(days=7)
+
+    ends_at_str = event_data.get('endDate') or event_data.get('ends_at')
+    ends_at = parse_datetime(ends_at_str) if ends_at_str else None
+
+    # Recinto / Lugar
+    place = get_or_create_place_from_schema(event_data.get('location'))
+
+    # Oferta / Admisión
+    offers = event_data.get('offers', {})
+    admission_type = Event.ADMISSION_FREE
+    admission_options = []
+    
+    if isinstance(offers, dict) and offers:
+        price = str(offers.get('price', '0'))
+        if price and price != '0' and price != '0.00':
+            admission_type = Event.ADMISSION_PAID
+            admission_options = [{'name': offers.get('name', 'Entrada general'), 'price': price}]
+    elif isinstance(offers, list) and offers:
+        admission_type = Event.ADMISSION_PAID
+        admission_options = [{'name': o.get('name', 'Boleto'), 'price': str(o.get('price', '0'))} for o in offers]
+
+    # Organizador externo
+    organizer_data = event_data.get('organizer', {})
+    if isinstance(organizer_data, dict):
+        organizer_name = organizer_data.get('name') or 'Organizador Cultural'
+    elif organizer_data:
+        organizer_name = str(organizer_data)
+    else:
+        organizer_name = 'Comité Organizador'
+
+    # Imagen
+    image_url = event_data.get('image', '')
+    if isinstance(image_url, list) and image_url:
+        image_url = image_url[0]
+
+    # Identificador único de origen para idempotencia
+    origin_id = event_data.get('@id') or event_data.get('id') or f"{source_url}#{title}"
+
+    # Buscar si ya existe por origen o por título y lugar
+    event = Event.objects.filter(source_url=origin_id).first()
+    if not event:
+        event = Event.objects.filter(title=title, place=place, starts_at=starts_at).first()
+
+    created = False
+    if not event:
+        created = True
+        event = Event(
+            title=title,
+            summary=summary,
+            description=description,
+            time_zone='America/Mexico_City',
+            starts_at=starts_at,
+            ends_at=ends_at,
+            place=place,
+            online_url=event_data.get('online_url', ''),
+            source_url=origin_id,
+            external_organizer_name=organizer_name,
+            admission_type=admission_type,
+            admission_options=admission_options,
+            image_url=image_url if isinstance(image_url, str) else '',
+            image_license=Event.IMAGE_CC0,
+            description_license=Event.DESCRIPTION_CC0,
+            publication_status=Event.PUBLICATION_PUBLISHED,
+            visibility_status=Event.VISIBILITY_PUBLIC,
+            created_by=user,
+            published_by=user,
+            published_at=timezone.now(),
+        )
+        event.save()
+    else:
+        # Actualización idempotente
+        event.title = title
+        event.summary = summary
+        event.description = description
+        event.starts_at = starts_at
+        event.ends_at = ends_at
+        event.place = place
+        event.admission_type = admission_type
+        event.admission_options = admission_options
+        if image_url and isinstance(image_url, str):
+            event.image_url = image_url
+        event.save()
+
+    # Asignar categoría según el @type de schema.org
+    schema_type = event_data.get('@type', 'Event')
+    cat = get_or_create_category_from_schema_type(schema_type)
+    event.categories.add(cat)
+
+    # Manejar sub-eventos si es un evento complejo (ej. Festival)
+    sub_events = event_data.get('subEvent') or event_data.get('subEvents') or []
+    if isinstance(sub_events, list):
+        for idx, sub in enumerate(sub_events):
+            sub_title = sub.get('name') or sub.get('title')
+            sub_start = parse_datetime(sub.get('startDate', '')) or starts_at
+            sub_end = parse_datetime(sub.get('endDate', '')) or ends_at
+            
+            # Registrar como sub-item de horario en el evento principal
+            EventScheduleItem.objects.update_or_create(
+                event=event,
+                title=sub_title,
+                defaults={
+                    'starts_at': sub_start,
+                    'ends_at': sub_end,
+                    'position': idx + 1,
+                }
+            )
+            # Y también recursivamente como evento independiente enlazado
+            upsert_event_from_schema(
+                sub,
+                source_url=f"{origin_id}:sub:{idx+1}",
+                method_name=method_name,
+                parent_event=event
+            )
+
+    return event, created

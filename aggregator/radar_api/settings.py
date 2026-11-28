@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'apps.events.apps.EventsConfig',
     'apps.moderation.apps.ModerationConfig',
     'apps.api.apps.ApiConfig',
+    'apps.harvester.apps.HarvesterConfig',
 ]
 
 MIDDLEWARE = [

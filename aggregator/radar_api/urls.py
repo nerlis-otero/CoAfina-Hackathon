@@ -4,11 +4,14 @@ from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 
 from apps.events.views import public_event_page
+from apps.harvester.views import HarvesterDashboardView
 from radar_api.sitemaps import sitemaps
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/', include('apps.api.urls')),
+    path('api/v1/harvester/', include('apps.harvester.urls')),
+    path('harvester/', HarvesterDashboardView.as_view(), name='harvester-ui-dashboard'),
     path('eventos/<slug:slug>/', public_event_page, name='public-event-page'),
     path('sitemap.xml', sitemap_index, {'sitemaps': sitemaps}, name='sitemap-index'),
     path(
