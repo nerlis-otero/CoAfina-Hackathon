@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Museo Universitario Casa de los Muñecos | Exposiciones</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    :root { --pico-font-family: 'Segoe UI', system-ui, sans-serif; --pico-primary: #831843; }
+    header.hero { background: linear-gradient(135deg, #500724 0%, #831843 100%); color: white; padding: 3rem 1rem; margin-bottom: 2rem; border-radius: 0 0 1rem 1rem; }
+    .badge-method { background: #fce7f3; color: #9d174d; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.85rem; font-weight: 600; display: inline-block; }
+    .tag-wikidata { background: #fef3c7; color: #92400e; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; text-decoration: none; }
+    .exhibition-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.5rem; background: white; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="badge-method">Socio Simulado 3 • Método: Widget Interactivo Integrado</p>
+      <h1>Museo Universitario Casa de los Muñecos (BUAP)</h1>
+      <p>Emblema del arte barroco poblano del siglo XVIII. Integración vía componente Widget abierto.</p>
+      <a class="tag-wikidata" href="https://www.wikidata.org/wiki/Q56377848" target="_blank">🏛️ Wikidata: Q56377848 (Casa de los Muñecos)</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <div>
+        <h2>Exposición Temporal</h2>
+        <article class="exhibition-card">
+          <header>
+            <span class="badge-method">Exposición (schema:ExhibitionEvent)</span>
+            <h3>El Arte Virreinal y Novohispano en Puebla</h3>
+            <p><strong>Permanencia:</strong> 01 Dic 2026 - 28 Feb 2027</p>
+          </header>
+          <p>Muestra curatorial con más de 80 piezas pictóricas y escultóricas de los siglos XVII y XVIII procedentes del acervo universitario.</p>
+          <p>📍 <strong>Lugar:</strong> 2 Norte 2, Centro Histórico de Puebla</p>
+        </article>
+
+        <div style="padding: 1rem; background: #fff1f2; border-left: 4px solid #e11d48; border-radius: 4px;">
+          <strong>Ventaja del Widget:</strong> Es la forma más fácil de adopción para centros culturales que no tienen desarrolladores ni CMS moderno. Solo copian y pegan 2 líneas de código en su sitio web.<br>
+          <strong>Reto:</strong> Requiere que el usuario final o administrador pulse el botón de sincronización o cargue el widget en su navegador.
+        </div>
+      </div>
+
+      <div>
+        <h3>📡 Widget de Radar Cultural Integrado</h3>
+        <p>A continuación se muestra el widget real funcionando en este portal socio:</p>
+        
+        <!-- ==========================================================
+             MÉTODO 3: WIDGET INTEGRADO EN EL HTML DEL SOCIO
+             ========================================================== -->
+        <div id="radar-event-widget" 
+             data-partner-name="Museo Universitario Casa de los Muñecos" 
+             data-radar-api="http://127.0.0.1:8000">
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Script del Widget -->
+  <script src="/widget/radar-widget.js"></script>
+</body>
+</html>

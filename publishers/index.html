@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Red de Sitios Socios | Radar Cultural Demo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    :root { --pico-font-family: 'Segoe UI', system-ui, sans-serif; --pico-primary: #3b82f6; }
+    header.hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 3rem 1rem; margin-bottom: 2rem; }
+    .badge { padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-pink { background: #fce7f3; color: #9d174d; }
+    .partner-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; background: white; transition: transform 0.2s, box-shadow 0.2s; }
+    .partner-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="badge b-blue" style="font-size: 0.9rem;">Reto 09: Radar Cultural • Ecosistema Federado</span>
+      <h1>Portales de Socios Culturales Simulados</h1>
+      <p>Entorno de demostración con 3 sitios web independientes que publican datos abiertos mediante 3 métodos diferentes.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Socio 1 -->
+      <article class="partner-card">
+        <header>
+          <span class="badge b-blue">Método 1: Microdatos en HTML</span>
+          <h3>Teatro Principal de Puebla</h3>
+        </header>
+        <p>Publicación semántica descentralizada incrustando <code>schema:TheaterEvent</code> en el código HTML de cada página.</p>
+        <p>🏛️ Enlazado con <strong>Wikidata Q7691515</strong></p>
+        <footer>
+          <a href="/teatro/" role="button" class="contrast" style="width: 100%;">Visitar Portal del Teatro ➔</a>
+        </footer>
+      </article>
+
+      <!-- Socio 2 -->
+      <article class="partner-card">
+        <header>
+          <span class="badge b-green">Método 2: Archivos Descargables</span>
+          <h3>Festival de Jazz Puebla</h3>
+        </header>
+        <p>Exposición de archivos descargables <code>/events.json</code> (JSON-LD) y <code>/events.csv</code>. Demuestra el modelo de <strong>Evento Complejo</strong> (SuperEvent con subEvent).</p>
+        <p>🏛️ Recintos enlazados con <strong>Wikidata Q25405021</strong></p>
+        <footer>
+          <a href="/festival/" role="button" class="primary" style="width: 100%;">Visitar Portal del Festival ➔</a>
+        </footer>
+      </article>
+
+      <!-- Socio 3 -->
+      <article class="partner-card">
+        <header>
+          <span class="badge b-pink">Método 3: Widget Integrado</span>
+          <h3>Museo Universitario (BUAP)</h3>
+        </header>
+        <p>Portal cultural que integra el script del <strong>Widget JS de Radar Cultural</strong> (estilo Hinto) para envío directo de fichas de exposiciones.</p>
+        <p>🏛️ Enlazado con <strong>Wikidata Q56377848</strong></p>
+        <footer>
+          <a href="/museo/" role="button" class="secondary" style="width: 100%;">Visitar Portal del Museo ➔</a>
+        </footer>
+      </article>
+    </div>
+
+    <section style="margin-top: 3rem; padding: 1.5rem; background: #f8fafc; border-radius: 12px; border: 1px solid #cbd5e1;">
+      <h3>🎯 ¿Cómo interactúa el Agregador (Radar Cultural)?</h3>
+      <p>El agregador central (Radar Cultural) no depende de que los socios utilicen el mismo software o CMS. A través de su módulo <strong>Harvester</strong>:</p>
+      <ul>
+        <li>Ejecuta un <strong>web crawler</strong> sobre <code>/teatro/</code> y extrae el JSON-LD del HTML.</li>
+        <li>Consume el <strong>feed descargable</strong> de <code>/festival/events.json</code> y reconstruye el árbol jerárquico de sub-eventos.</li>
+        <li>Recibe por <strong>API webhook</strong> las publicaciones instantáneas provenientes del widget de <code>/museo/</code>.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

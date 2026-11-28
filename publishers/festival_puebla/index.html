@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Festival Internacional de Jazz Puebla 2026 | Datos Abiertos</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    :root { --pico-font-family: 'Segoe UI', system-ui, sans-serif; --pico-primary: #0284c7; }
+    header.hero { background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 100%); color: white; padding: 3rem 1rem; margin-bottom: 2rem; border-radius: 0 0 1rem 1rem; }
+    .badge-method { background: #dcfce7; color: #166534; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.85rem; font-weight: 600; display: inline-block; }
+    .tag-wikidata { background: #fef3c7; color: #92400e; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; text-decoration: none; }
+    .subevent-box { border-left: 3px solid #0284c7; padding-left: 1rem; margin-top: 1rem; background: #f8fafc; padding: 0.75rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="badge-method">Socio Simulado 2 • Método: Feeds y Archivos Abiertos Descargables</p>
+      <h1>Festival Internacional de Jazz y Tradiciones Puebla 2026</h1>
+      <p>Modelo de Evento Complejo: Un Super-Evento con múltiples Sub-Eventos distribuidos en varios recintos.</p>
+      <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="events.json" role="button" class="contrast" download>📥 Descargar events.json (JSON-LD)</a>
+        <a href="events.csv" role="button" class="secondary" download>📊 Descargar events.csv (Open Data)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <div>
+        <h2>Programación del Festival (Estructura Jerárquica)</h2>
+        <article>
+          <header>
+            <span class="badge-method">Super-Evento (schema:Festival)</span>
+            <h3>Festival de Jazz Puebla 2026</h3>
+            <p><strong>Periodo:</strong> Del 15 al 18 de Diciembre 2026</p>
+          </header>
+          
+          <p>El festival centraliza las siguientes actividades individuales (subEvent):</p>
+
+          <div class="subevent-box">
+            <h4>1. Concierto Inaugural: Ensamble Latinoamericano</h4>
+            <p>📅 15 Dic 2026, 19:00 hrs | 📍 Complejo Cultural Universitario BUAP <a href="https://www.wikidata.org/wiki/Q25405021" class="tag-wikidata">Wikidata Q25405021</a></p>
+          </div>
+
+          <div class="subevent-box">
+            <h4>2. Noche de Fusión y Jam Session</h4>
+            <p>📅 16 Dic 2026, 20:30 hrs | 📍 Teatro de la Ciudad de Puebla <a href="https://www.wikidata.org/wiki/Q56377854" class="tag-wikidata">Wikidata Q56377854</a></p>
+          </div>
+
+          <div class="subevent-box">
+            <h4>3. Masterclass: Armonía Moderna</h4>
+            <p>📅 17 Dic 2026, 11:00 hrs | 📍 Casa de la Cultura Pedro Ángel Palou <a href="https://www.wikidata.org/wiki/Q56377840" class="tag-wikidata">Wikidata Q56377840</a></p>
+          </div>
+        </article>
+      </div>
+
+      <div>
+        <h3>📡 Endpoint de Sincronización Automática</h3>
+        <p>Los organizadores de festivales pueden exponer un feed estático o generado dinámicamente por su CMS (WordPress/Drupal/etc.):</p>
+        <ul>
+          <li><code>GET /festival/events.json</code> (Estándar JSON-LD / schema.org con relación <code>subEvent</code>)</li>
+          <li><code>GET /festival/events.csv</code> (Tabular para interoperabilidad ágil)</li>
+        </ul>
+        <div style="padding: 1rem; background: #eff6ff; border-left: 4px solid #3b82f6; border-radius: 4px;">
+          <strong>Ventaja:</strong> Ingesta masiva de alto rendimiento. El agregador descarga todo el árbol de eventos de una sola llamada HTTP.<br>
+          <strong>Reto:</strong> El agregador debe procesar eventos anidados (super-eventos y sub-eventos).
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
