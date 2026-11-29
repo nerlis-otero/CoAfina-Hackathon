@@ -233,6 +233,19 @@
     }
     .callout strong { color: #34d399; }
 
+    .tag-wikidata {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius);
+      background: rgba(192, 128, 255, 0.14);
+      border: 1px solid var(--lila);
+      color: var(--lila);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .tag-wikidata:hover { background: rgba(192, 128, 255, 0.25); }
+
     @media (max-width: 640px) { .container { padding: 1rem; } }
   </style>
 </head>
@@ -257,7 +270,8 @@
 
         <article class="card-event" itemscope itemtype="https://schema.org/TheaterEvent">
           <header>
-            <span class="badge-event">Teatro Clasico</span>
+            <span class="badge-event">Teatro Clásico</span>
+            <a class="tag-wikidata" href="https://www.wikidata.org/wiki/Q18286474" target="_blank" rel="noopener">Wikidata: Q18286474 (Teatro Principal)</a>
           </header>
           <h3 itemprop="name">Hamlet o la Memoria del Espejo</h3>
           <div class="meta-row">
@@ -273,9 +287,15 @@
           <p itemprop="description">Adaptación contemporánea de la tragedia de Shakespeare producida por la Compañía Titular de Teatro BUAP en el marco de la temporada de invierno.</p>
           <p itemprop="location" itemscope itemtype="https://schema.org/Place">
             Lugar: <span itemprop="name">Teatro Principal de Puebla</span> (Centro Histórico)
+            <link itemprop="sameAs" href="https://www.wikidata.org/wiki/Q18286474">
           </p>
           <p itemprop="performer" itemscope itemtype="https://schema.org/PerformingGroup">
             Compañía: <span itemprop="name">Compañía Titular de Teatro BUAP</span>
+            (<span itemprop="parentOrganization" itemscope itemtype="https://schema.org/Organization"><a itemprop="sameAs" href="https://www.wikidata.org/wiki/Q495032" target="_blank" rel="noopener" class="tag-wikidata">Institución: BUAP Q495032</a></span>)
+          </p>
+          <p itemprop="workPerformed" itemscope itemtype="https://schema.org/CreativeWork">
+            Obra: <a itemprop="sameAs" href="https://www.wikidata.org/wiki/Q41567" target="_blank" rel="noopener" class="tag-wikidata">Hamlet (Q41567)</a>
+            — Autor: <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="sameAs" href="https://www.wikidata.org/wiki/Q692" target="_blank" rel="noopener" class="tag-wikidata">William Shakespeare (Q692)</a></span>
           </p>
         </article>
 
@@ -291,6 +311,7 @@
           <p itemprop="description">Muestra magistral de sones y danzas poblanas representativas.</p>
           <p itemprop="location" itemscope itemtype="https://schema.org/Place">
             Lugar: <span itemprop="name">Teatro Principal de Puebla</span>
+            <link itemprop="sameAs" href="https://www.wikidata.org/wiki/Q18286474">
           </p>
         </article>
       </div>
@@ -333,6 +354,7 @@
       "location": {
         "@type": "Place",
         "name": "Teatro Principal de Puebla",
+        "sameAs": "https://www.wikidata.org/wiki/Q18286474",
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "8 Oriente esq. 6 Norte s/n, Centro Historico",
@@ -352,15 +374,18 @@
         "name": "Compañía Titular de Teatro BUAP",
         "parentOrganization": {
           "@type": "Organization",
-          "name": "Benemérita Universidad Autónoma de Puebla (BUAP)"
+          "name": "Benemérita Universidad Autónoma de Puebla (BUAP)",
+          "sameAs": "https://www.wikidata.org/wiki/Q495032"
         }
       },
       "workPerformed": {
         "@type": "CreativeWork",
         "name": "Hamlet",
+        "sameAs": "https://www.wikidata.org/wiki/Q41567",
         "author": {
           "@type": "Person",
-          "name": "William Shakespeare"
+          "name": "William Shakespeare",
+          "sameAs": "https://www.wikidata.org/wiki/Q692"
         }
       },
       "organizer": {
@@ -391,6 +416,7 @@
       "location": {
         "@type": "Place",
         "name": "Teatro Principal de Puebla",
+        "sameAs": "https://www.wikidata.org/wiki/Q18286474",
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "8 Oriente esq. 6 Norte s/n, Centro Historico",
