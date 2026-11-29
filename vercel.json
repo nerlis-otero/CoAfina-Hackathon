@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "trailingSlash": true,
+  "rewrites": [
+    { "source": "/", "destination": "/publishers/index.html" },
+    { "source": "/teatro/", "destination": "/publishers/teatro_puebla/index.html" },
+    { "source": "/teatro/:path*", "destination": "/publishers/teatro_puebla/:path*" },
+    { "source": "/festival/", "destination": "/publishers/festival_puebla/index.html" },
+    { "source": "/festival/:path*", "destination": "/publishers/festival_puebla/:path*" },
+    { "source": "/museo/", "destination": "/publishers/museo_buap/index.html" },
+    { "source": "/museo/:path*", "destination": "/publishers/museo_buap/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/(festival/.*|widget/.*)",
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+    }
+  ]
+}

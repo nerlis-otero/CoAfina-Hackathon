@@ -367,6 +367,98 @@
     }
     footer a { color: var(--gold-soft); }
 
+    /* ── Movimiento ──────────────────────────────────────────────
+       Momento focal: se levanta el telón. Dos paños de terciopelo cubren
+       la sala y se abren hacia los lados; el foco se enciende y el título
+       se enfoca como bajo la luz. Sin JS el telón no existe y todo se ve. */
+    @view-transition { navigation: auto; }
+    ::selection { background: rgba(201, 162, 39, 0.35); color: var(--cream); }
+
+    .drape { display: none; }
+    .js .drape {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      pointer-events: none;
+    }
+    .drape__half {
+      position: relative;
+      flex: 0 0 50.5%;
+      height: 100%;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.55)),
+        repeating-linear-gradient(90deg, #6a0c1d 0 22px, #3f0612 22px 34px, #5f0b1a 34px 58px, #4a0815 58px 70px);
+      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.7);
+      animation: drape-left 1.6s cubic-bezier(0.7, 0, 0.18, 1) 0.35s both;
+    }
+    .drape__half + .drape__half { margin-left: -1%; animation-name: drape-right; }
+    .drape__half::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      right: 0;
+      background: linear-gradient(180deg, var(--gold), rgba(201, 162, 39, 0.2));
+    }
+    .drape__half + .drape__half::after { right: auto; left: 0; }
+    .drape__valance {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: clamp(42px, 8vh, 80px);
+      z-index: 1;
+      background:
+        repeating-radial-gradient(circle at 50% 100%, #5a0a18 0 26px, #3a0510 26px 30px) top / 60px 100%,
+        #5a0a18;
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      animation: valance-up 1.1s cubic-bezier(0.7, 0, 0.18, 1) 1.25s both;
+    }
+    @keyframes drape-left { to { transform: translateX(-102%) skewX(-4deg); } }
+    @keyframes drape-right { to { transform: translateX(102%) skewX(4deg); } }
+    @keyframes valance-up { to { transform: translateY(-110%); } }
+
+    .curtain { transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1) 1.2s; }
+
+    .spotlight { animation: spot-on 1.8s cubic-bezier(0.16, 1, 0.3, 1) 1s both; transform-origin: 50% 0; }
+    @keyframes spot-on {
+      0% { opacity: 0; transform: scaleX(0.4); }
+      35% { opacity: 1; }
+      100% { opacity: 1; transform: none; }
+    }
+    .kicker { animation: stage-fade 0.9s ease-out 1.05s both; }
+    .playbill h1 { animation: stage-focus 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1.1s both; }
+    .playbill h1 em { animation: stage-focus 1.4s cubic-bezier(0.16, 1, 0.3, 1) 1.3s both; }
+    .playbill__place { animation: stage-fade 0.9s ease-out 1.5s both; }
+    .playbill__rule { animation: rule-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 1.55s both; }
+    .playbill__lede, .playbill__foot { animation: stage-fade 0.9s ease-out 1.75s both; }
+    @keyframes stage-focus {
+      from { opacity: 0; letter-spacing: 0.14em; filter: blur(10px); }
+      to { opacity: 1; letter-spacing: -0.01em; filter: none; }
+    }
+    @keyframes stage-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes rule-draw { from { transform: scaleX(0); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* Boletos: entran al llegar a la cartelera; al pasar el cursor el talón
+       se desprende un poco por la línea de perforación. */
+    .bill { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.3s ease; }
+    .bill:hover { transform: translateY(-3px); border-color: rgba(201, 162, 39, 0.55); box-shadow: 0 40px 70px -35px rgba(0, 0, 0, 0.95); }
+    .bill__stub { transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); transform-origin: left bottom; }
+    .bill:hover .bill__stub { transform: translateX(6px) rotate(2.5deg); }
+    .bill__day { transition: color 0.3s ease, text-shadow 0.3s ease; }
+    .bill:hover .bill__day { color: var(--gold); text-shadow: 0 0 24px rgba(232, 207, 142, 0.35); }
+
+    .js .bill { opacity: 0; transform: translateY(36px); }
+    .js .bill.is-in {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.7s ease-out, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.3s ease;
+    }
+    .js .bill.is-in:hover { transform: translateY(-3px); }
+
     @media (max-width: 760px) {
       .bill { grid-template-columns: 78px 1fr; }
       .bill__stub { display: none; }
@@ -386,12 +478,24 @@
       .bill__day { font-size: 1.9rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .curtain { transition: none; }
+      /* Sin telón ni desplazamientos: la escena aparece con un fundido. */
+      .js .drape { display: none; }
+      .curtain, .bill, .bill__stub { transition: opacity 0.4s ease, border-color 0.3s ease; }
+      .spotlight, .kicker, .playbill h1, .playbill h1 em, .playbill__place,
+      .playbill__rule, .playbill__lede, .playbill__foot { animation: stage-fade 0.6s ease-out both; }
+      .js .bill, .js .bill.is-in, .bill:hover, .js .bill.is-in:hover, .bill:hover .bill__stub { transform: none; }
       html { scroll-behavior: auto; }
+      @view-transition { navigation: none; }
     }
   </style>
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+  <div class="drape" aria-hidden="true">
+    <div class="drape__valance"></div>
+    <div class="drape__half"></div>
+    <div class="drape__half"></div>
+  </div>
   <div class="curtain curtain--left" aria-hidden="true"></div>
   <div class="curtain curtain--right" aria-hidden="true"></div>
 
@@ -662,6 +766,31 @@
 
   <script>
     requestAnimationFrame(() => document.body.classList.add('is-open'));
+
+    (() => {
+      // Retira el telón cuando termina de abrirse (o a los 3,5 s como red de seguridad).
+      const drape = document.querySelector('.drape');
+      if (drape) {
+        const remove = () => drape.remove();
+        drape.querySelector('.drape__valance').addEventListener('animationend', remove, { once: true });
+        setTimeout(remove, 3500);
+      }
+
+      const bills = document.querySelectorAll('.bill');
+      if (!('IntersectionObserver' in window)) {
+        bills.forEach((b) => b.classList.add('is-in'));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+      bills.forEach((b) => io.observe(b));
+    })();
   </script>
 </body>
 </html>

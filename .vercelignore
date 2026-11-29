@@ -1,0 +1,9 @@
+# Proyecto "sitios socios": solo se publican los HTML estáticos y el widget.
+aggregator/
+docs/
+.claude/
+CLAUDE.md
+docker-compose.yml
+estilos-dinamicos.css
+publishers/Dockerfile
+publishers/serve.py

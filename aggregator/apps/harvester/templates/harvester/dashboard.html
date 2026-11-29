@@ -1,4 +1,4 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="es-MX">
   <head>
     <meta charset="utf-8">
@@ -190,6 +190,7 @@
         .site-nav { display: none; }
       }
     </style>
+    <link rel="stylesheet" href="{% static 'events/motion.css' %}">
   </head>
   <body>
     <header class="site-header">
@@ -209,7 +210,7 @@
           <a href="/harvester/" aria-current="page">Harvester</a>
           <a href="/api/v1/events/">API abierta</a>
           <a href="/sparql/">SPARQL</a>
-          <a href="http://127.0.0.1:5000/" target="_blank" rel="noopener">Sitios socios</a>
+          <a href="{{ partners_public_url }}/" target="_blank" rel="noopener">Sitios socios</a>
         </nav>
       </div>
     </header>
@@ -225,11 +226,11 @@
           </p>
           <div class="stats">
             <div class="stat">
-              <strong>{{ event_count }}</strong>
+              <strong data-count-to="{{ event_count }}">{{ event_count }}</strong>
               <span>Eventos en Radar</span>
             </div>
             <div class="stat">
-              <strong>{{ place_count }}</strong>
+              <strong data-count-to="{{ place_count }}">{{ place_count }}</strong>
               <span>Recintos federados</span>
             </div>
             <div class="stat">
@@ -244,7 +245,7 @@
           <p>
             El harvester hace peticiones reales a los sitios socios en el puerto 5000
             (<code>/teatro/</code> y <code>/festival/</code>). El evento del museo llega por PUSH
-            cuando se pulsa el widget en <code>http://127.0.0.1:5000/museo/</code>.
+            cuando se pulsa el widget en <code>{{ partners_public_url }}/museo/</code>.
           </p>
           <div class="console__actions">
             <button id="btn-sync-json" class="btn-sync" type="button" onclick="runSync('json')">Cosechar HTML + JSON-LD</button>
@@ -271,7 +272,7 @@
             </thead>
             <tbody>
               {% for event in events %}
-                <tr>
+                <tr style="--i: {{ forloop.counter0 }}">
                   <td>
                     <div class="badges">
                       <span class="method-badge {{ event.method_class }}">{{ event.method_label }}</span>
@@ -358,8 +359,11 @@
         const btnJson = document.getElementById('btn-sync-json');
         const btnCsv = document.getElementById('btn-sync-csv');
         const resBox = document.getElementById('sync-result');
+        const consoleBox = resBox.closest('.console');
         btnJson.disabled = true;
         btnCsv.disabled = true;
+        consoleBox.classList.add('is-scanning');
+        resBox.classList.remove('is-fresh');
         resBox.style.display = 'block';
         resBox.style.color = 'var(--muted)';
         resBox.textContent = 'Conectando vía HTTP con los sitios socios (feed: ' + feedFormat + ')…';
@@ -369,25 +373,58 @@
           const data = await resp.json();
           const hasErrors = data.errors && data.errors.length > 0;
 
-          let errorHtml = '';
-          if (hasErrors) {
-            errorHtml = '<br><br>Avisos:<br>' + data.errors.map(function (e) { return '· ' + e; }).join('<br>');
-          }
+          const html = data.methods['1_html_microdata'];
+          const feed = data.methods['2_downloadable_feed'];
           const widgetInfo = data.methods['3_widget_push'];
-          resBox.innerHTML =
-            '<strong>' + (hasErrors ? 'Cosecha completada con avisos' : 'Sincronización HTTP exitosa') + '</strong><br>' +
-            'HTML / JSON-LD: ' + data.methods['1_html_microdata'].found + ' encontrados (' + data.methods['1_html_microdata'].created + ' nuevos, ' + data.methods['1_html_microdata'].updated + ' actualizados)<br>' +
-            'Feed ' + feedFormat.toUpperCase() + ': ' + data.methods['2_downloadable_feed'].found + ' encontrados (' + data.methods['2_downloadable_feed'].created + ' nuevos, ' + data.methods['2_downloadable_feed'].updated + ' actualizados)<br>' +
-            'Widget PUSH: ' + widgetInfo.received_in_db + ' eventos en la base de datos' +
-            errorHtml +
-            '<br><br><a href="javascript:location.reload()">Recargar la tabla</a>';
+          const lines = [
+            { strong: hasErrors ? 'Cosecha completada con avisos' : 'Sincronización HTTP exitosa' },
+            'HTML / JSON-LD: ' + html.found + ' encontrados (' + html.created + ' nuevos, ' + html.updated + ' actualizados)',
+            'Feed ' + feedFormat.toUpperCase() + ': ' + feed.found + ' encontrados (' + feed.created + ' nuevos, ' + feed.updated + ' actualizados)',
+            'Widget PUSH: ' + widgetInfo.received_in_db + ' eventos en la base de datos',
+          ];
+          if (hasErrors) {
+            lines.push({ gap: true }, 'Avisos:');
+            data.errors.forEach(function (e) { lines.push('· ' + e); });
+          }
+          lines.push({ gap: true }, { reload: true });
+          renderLines(resBox, lines);
         } catch (err) {
-          resBox.innerHTML = '<strong>Error durante la sincronización:</strong> ' + err;
+          renderLines(resBox, [{ strong: 'Error durante la sincronización:' }, String(err)]);
         } finally {
+          consoleBox.classList.remove('is-scanning');
+          resBox.classList.add('is-fresh');
           btnJson.disabled = false;
           btnCsv.disabled = false;
         }
       }
+
+      // Pinta el resultado línea a línea con nodos DOM (el texto del servidor no se interpreta como HTML).
+      function renderLines(box, lines) {
+        box.replaceChildren();
+        box.style.color = '';
+        lines.forEach(function (item, index) {
+          const line = document.createElement('span');
+          line.className = 'line';
+          line.style.setProperty('--l', index);
+          if (typeof item === 'string') {
+            line.textContent = item;
+          } else if (item.strong) {
+            const strong = document.createElement('strong');
+            strong.textContent = item.strong;
+            line.appendChild(strong);
+          } else if (item.reload) {
+            const a = document.createElement('a');
+            a.href = '#';
+            a.textContent = 'Recargar la tabla';
+            a.addEventListener('click', function (ev) { ev.preventDefault(); location.reload(); });
+            line.appendChild(a);
+          } else if (item.gap) {
+            line.innerHTML = '&nbsp;';
+          }
+          box.appendChild(line);
+        });
+      }
     </script>
+    <script src="{% static 'events/motion.js' %}"></script>
   </body>
 </html>

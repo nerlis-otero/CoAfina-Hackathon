@@ -407,6 +407,113 @@
     }
     footer a { color: var(--brass-soft); }
 
+    /* ── Movimiento ──────────────────────────────────────────────
+       Momento focal: cae la aguja. El brazo del tocadiscos gira desde su
+       reposo hasta el surco, el disco arranca y entonces suena el
+       ecualizador. El cartel se imprime alrededor como un póster. */
+    @view-transition { navigation: auto; }
+    ::selection { background: rgba(227, 169, 60, 0.4); color: #1a1204; }
+
+    .sunburst { animation: burst-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) both, spin 90s linear 1.4s infinite; }
+    @keyframes burst-in {
+      from { opacity: 0; transform: scale(0.82) rotate(-25deg); }
+      to { opacity: 1; transform: none; }
+    }
+    .record { animation: spin-from 22s linear 1.75s infinite; }
+    @keyframes spin-from { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .tonearm {
+      position: absolute;
+      top: 3%;
+      right: 5%;
+      width: 16px;
+      height: 58%;
+      z-index: 2;
+      transform-origin: 50% 8px;
+      transform: rotate(-6deg);
+      animation: needle-drop 1.5s cubic-bezier(0.34, 0, 0.2, 1) 0.35s both;
+      filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.55));
+    }
+    .tonearm__pivot {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 34%, #fff3d2, var(--brass) 45%, #7a5410);
+      box-shadow: 0 0 0 3px #151b26;
+    }
+    .tonearm__rod {
+      position: absolute;
+      top: 10px;
+      left: 6px;
+      width: 4px;
+      bottom: 22px;
+      background: linear-gradient(90deg, #8f9aa6, #e9eef3 45%, #6c7681);
+      border-radius: 2px;
+    }
+    .tonearm__head {
+      position: absolute;
+      bottom: 0;
+      left: -1px;
+      width: 18px;
+      height: 26px;
+      border-radius: 3px 3px 5px 5px;
+      background: linear-gradient(180deg, #2a3240, #10141c);
+      border: 1px solid rgba(227, 169, 60, 0.6);
+      transform: rotate(-14deg);
+      transform-origin: top center;
+    }
+    @keyframes needle-drop {
+      0% { transform: rotate(-6deg); }
+      62% { transform: rotate(21.5deg); }
+      78% { transform: rotate(19.4deg); }
+      100% { transform: rotate(20deg); }
+    }
+
+    .equalizer { animation: eq-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.85s both; }
+    @keyframes eq-in {
+      from { opacity: 0; transform: translateX(-50%) scaleY(0); }
+      to { opacity: 1; transform: translateX(-50%) scaleY(1); }
+    }
+    .poster__art.is-paused *, .poster__art.is-paused { animation-play-state: paused; }
+
+    .poster__edition { animation: ink-in 0.6s ease-out both; }
+    .poster h1 { animation: press 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+    .poster__city { animation: ink-in 0.6s ease-out 0.45s both; }
+    .poster__dates { animation: slab 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.55s both; }
+    .poster__lede, .downloads { animation: ink-in 0.7s ease-out 0.8s both; }
+    @keyframes press {
+      0% { opacity: 0; transform: scale(1.12); filter: blur(8px); }
+      60% { opacity: 1; filter: none; }
+      100% { opacity: 1; transform: none; }
+    }
+    @keyframes slab {
+      from { clip-path: inset(0 100% 0 0); }
+      to { clip-path: inset(0 0 0 0); }
+    }
+    @keyframes ink-in { from { opacity: 0; } to { opacity: 1; } }
+
+    .btn:active { transform: translateY(0) scale(0.98); transition-duration: 0.08s; }
+    .btn .btn__arrow { display: inline-block; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    .btn:hover .btn__arrow { transform: translateY(3px); }
+    .btn:focus-visible { outline: 2px solid var(--brass-soft); outline-offset: 3px; }
+
+    /* Programa: los actos entran a tiempo, como compases. */
+    .act__index { display: inline-block; transition: color 0.25s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    .act:hover .act__index { color: var(--brass); transform: translateX(4px); }
+    .act h3 { transition: color 0.25s ease; }
+    .act:hover h3 { color: var(--brass-soft); }
+    .js .act { opacity: 0; transform: translateX(-24px); }
+    .js .lineup__list.is-in .act {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.6s ease-out, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease;
+    }
+    .js .lineup__list.is-in .act:nth-child(2) { transition-delay: 0.12s, 0.12s, 0s; }
+    .js .lineup__list.is-in .act:nth-child(3) { transition-delay: 0.24s, 0.24s, 0s; }
+
     @media (max-width: 860px) {
       .poster { grid-template-columns: 1fr; }
       .poster__art { max-width: 380px; margin: 0 auto; width: 100%; }
@@ -418,10 +525,18 @@
       .act__index { font-size: 1.8rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .sunburst, .record, .equalizer i { animation: none; }
+      /* La aguja ya está en el surco y nada gira; el cartel aparece con fundidos. */
+      .sunburst, .record, .equalizer, .equalizer i { animation: none; }
+      .tonearm { animation: none; transform: rotate(20deg); }
+      .poster__edition, .poster h1, .poster__city, .poster__dates,
+      .poster__lede, .downloads { animation: ink-in 0.5s ease-out both; }
+      .js .act, .js .lineup__list.is-in .act { transform: none; }
+      .act:hover .act__index, .btn:hover .btn__arrow, .btn:hover { transform: none; }
       html { scroll-behavior: auto; }
+      @view-transition { navigation: none; }
     }
   </style>
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <div class="shell">
@@ -456,6 +571,11 @@
           <div class="sunburst"></div>
           <div class="record">
             <div class="record__label">Jazz<small>Puebla 2026</small></div>
+          </div>
+          <div class="tonearm">
+            <span class="tonearm__rod"></span>
+            <span class="tonearm__pivot"></span>
+            <span class="tonearm__head"></span>
           </div>
           <div class="equalizer">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -533,5 +653,29 @@
       <span>Recintos en <a href="https://www.wikidata.org/wiki/Q3848455" target="_blank" rel="noopener noreferrer">Wikidata Q3848455</a></span>
     </footer>
   </div>
+
+  <script>
+    (() => {
+      const list = document.querySelector('.lineup__list');
+      const art = document.querySelector('.poster__art');
+      if (!('IntersectionObserver' in window)) {
+        if (list) list.classList.add('is-in');
+        return;
+      }
+      if (list) {
+        const io = new IntersectionObserver(([e]) => {
+          if (e.isIntersecting) { list.classList.add('is-in'); io.disconnect(); }
+        }, { threshold: 0.15 });
+        io.observe(list);
+      }
+      // Disco, sol y ecualizador son bucles: se pausan fuera de vista o con la pestaña oculta.
+      if (art) {
+        let visible = true;
+        const sync = () => art.classList.toggle('is-paused', !visible || document.hidden);
+        new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(art);
+        document.addEventListener('visibilitychange', sync);
+      }
+    })();
+  </script>
 </body>
 </html>

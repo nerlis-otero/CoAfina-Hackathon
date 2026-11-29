@@ -1,0 +1,10 @@
+.venv/
+.env
+db.sqlite3
+staticfiles/
+**/__pycache__/
+*.pyc
+Dockerfile
+.dockerignore
+.env.local
+.vercel/

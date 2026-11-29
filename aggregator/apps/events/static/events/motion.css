@@ -1,0 +1,123 @@
+/*
+ * Radar Cultural · movimiento compartido del agregador (agenda, ficha y panel).
+ *
+ * Momento focal: el evento viaja. Al abrir una ficha desde la agenda, su
+ * título se desplaza a su lugar en la ficha (View Transitions entre páginas),
+ * y el cambio de tema se revela en círculo desde el interruptor, como el
+ * barrido del radar. Todo lo demás es apoyo breve: la marca hace un barrido
+ * al llegar, los contadores suben y la cosecha escanea mientras trabaja.
+ *
+ * Por defecto el contenido es visible; las entradas son animaciones CSS que
+ * terminan en el estado normal, y la variante reducida conserva solo fundidos.
+ */
+
+@view-transition { navigation: auto; }
+
+::selection { background: color-mix(in srgb, var(--signal) 32%, transparent); color: var(--text); }
+
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-io: cubic-bezier(0.65, 0, 0.35, 1); }
+
+/* Transiciones entre documentos: el título compartido viaja; el resto funde rápido. */
+::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--ease-out); }
+::view-transition-old(root) { animation: vt-out 0.22s ease-in both; }
+::view-transition-new(root) { animation: vt-in 0.42s var(--ease-out) 0.08s both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* El título de la ficha es el destino del título pulsado en la agenda. */
+.intro h1 { view-transition-name: event-title; }
+
+/* Cambio de tema: el nuevo tema se abre en círculo desde el interruptor. */
+html.theme-vt::view-transition-old(root) { animation: none; }
+html.theme-vt::view-transition-new(root) {
+  animation: theme-sweep 0.75s var(--ease-io) both;
+}
+@keyframes theme-sweep {
+  from { clip-path: circle(0 at var(--vt-x, 90%) var(--vt-y, 2rem)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 90%) var(--vt-y, 2rem)); }
+}
+
+/* Marca: un barrido de radar al llegar y otro al pasar el cursor. */
+.brand__mark path { transform-box: view-box; transform-origin: 16px 16px; animation: brand-sweep 1.3s var(--ease-out) 0.1s both; }
+.brand:hover .brand__mark path { animation: brand-sweep-again 0.9s var(--ease-out); }
+@keyframes brand-sweep { from { transform: rotate(-300deg); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@keyframes brand-sweep-again { from { transform: rotate(-360deg); } to { transform: none; } }
+
+.site-nav a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s var(--ease-out), color 0.2s ease; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { background-size: 100% 1px; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+/* Entradas cortas compartidas. */
+@keyframes m-rise { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-reveal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Agenda */
+.hero h1 { animation: m-rise 0.8s var(--ease-out) both; }
+.hero p { animation: m-fade 0.7s ease-out 0.2s both; }
+.hero__count { animation: m-fade 0.7s ease-out 0.3s both; }
+.hero__count strong { font-variant-numeric: tabular-nums; }
+.agenda-item {
+  animation: m-rise 0.7s var(--ease-out) both;
+  animation-delay: calc(0.25s + min(var(--i, 0), 7) * 70ms);
+}
+.agenda-item .agenda-date__day { transition: color 0.25s ease; }
+.agenda-item:hover .agenda-date__day { color: var(--signal); }
+.agenda-link { transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease; }
+.agenda-link::after { display: inline-block; transition: transform 0.25s var(--ease-out); }
+.agenda-link:hover::after { transform: translateX(4px); }
+.agenda-link:active { transform: scale(0.97); }
+
+/* Ficha */
+.event .back { display: inline-block; animation: m-fade 0.5s ease-out both; transition: transform 0.25s var(--ease-out); }
+.event .back:hover { transform: translateX(-4px); }
+.intro .eyebrow { animation: m-fade 0.6s ease-out 0.1s both; }
+.intro .summary { animation: m-rise 0.8s var(--ease-out) 0.22s both; }
+.intro .status { animation: status-on 0.7s var(--ease-out) 0.4s both; }
+@keyframes status-on {
+  0% { opacity: 0; transform: scale(0.9); box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 45%, transparent); }
+  60% { opacity: 1; transform: none; }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+figure.cover { animation: m-reveal 1s var(--ease-io) 0.3s both; }
+figure.cover img { animation: cover-settle 1.6s var(--ease-out) 0.3s both; }
+@keyframes cover-settle { from { transform: scale(1.08); } to { transform: none; } }
+.content-grid { animation: m-fade 0.7s ease-out 0.45s both; }
+.calendar:active, .source:active { transform: scale(0.97); }
+
+/* Panel del Harvester */
+.stats .stat { animation: m-rise 0.7s var(--ease-out) both; }
+.stats .stat:nth-child(2) { animation-delay: 0.08s; }
+.stats .stat:nth-child(3) { animation-delay: 0.16s; }
+.stat strong { font-variant-numeric: tabular-nums; }
+.console { position: relative; }
+.console.is-scanning::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--signal) 16%, transparent) 50%, transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: scan 1.3s var(--ease-io) infinite;
+}
+@keyframes scan { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.btn-sync:active:not(:disabled) { transform: scale(0.97); }
+#sync-result.is-fresh { animation: m-rise 0.5s var(--ease-out) both; }
+#sync-result .line { display: block; animation: m-fade 0.4s ease-out both; animation-delay: calc(var(--l, 0) * 90ms); }
+tbody tr { animation: m-fade 0.6s ease-out both; animation-delay: calc(0.2s + min(var(--i, 0), 10) * 45ms); }
+.format-link { transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out); }
+.format-link:hover { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sin desplazamientos ni giros: las entradas quedan en fundidos breves y el
+     escaneo de la cosecha se vuelve un tinte fijo que sigue indicando el estado. */
+  @view-transition { navigation: none; }
+  .brand__mark path, .brand:hover .brand__mark path { animation: none; }
+  .hero h1, .agenda-item, .intro .summary, .intro .status, .stats .stat,
+  #sync-result.is-fresh { animation-name: m-fade; }
+  figure.cover, figure.cover img { animation: m-fade 0.4s ease-out both; }
+  .console.is-scanning::before { animation: none; background-size: 100% 100%; opacity: 0.5; }
+  .event .back:hover, .agenda-link:hover::after, .format-link:hover,
+  .agenda-link:active, .btn-sync:active:not(:disabled), .calendar:active, .source:active { transform: none; }
+}
