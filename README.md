@@ -66,6 +66,37 @@ CoAfina-Hackathon/
 
 ---
 
+## DESPLIEGUE DE LAS PAGINAS: 
+Sitios de los socios (sitio estático, radar-cultural-socios.vercel.app)
+- Página de inicio para los tres socios: https://radar-cultural-socios.vercel.app/
+- Teatro (method 1, events embedded as JSON-LD in the page): https://radar-cultural-socios.vercel.app/teatro/
+- Festival (method 2, downloadable feed): https://radar-cultural-socios.vercel.app/festival/
+  - JSON feed: https://radar-cultural-socios.vercel.app/festival/events.json
+  - CSV feed: https://radar-cultural-socios.vercel.app/festival/events.csv
+- Museo (method 3, widget that sends events to the aggregator): https://radar-cultural-socios.vercel.app/museo/
+- Widget script: https://radar-cultural-socios.vercel.app/widget/radar-widget.js
+
+Aggregator, Radar Cultural (Django, radar-cultural-bay.vercel.app)
+- Agenda (the home page redirects here): https://radar-cultural-bay.vercel.app/agenda/
+- SPARQL console: https://radar-cultural-bay.vercel.app/sparql/
+- Harvester panel: https://radar-cultural-bay.vercel.app/harvester/
+- Sample event page: https://radar-cultural-bay.vercel.app/eventos/el-arte-virreinal-y-novohispano-en-puebla/
+- Sitemap: https://radar-cultural-bay.vercel.app/sitemap.xml
+- Django admin (redirects to the login page): https://radar-cultural-bay.vercel.app/admin/
+
+Open data and API
+- Events: https://radar-cultural-bay.vercel.app/api/v1/events/
+- Status: https://radar-cultural-bay.vercel.app/api/v1/status/
+- Categories, audiences, places and organizations: /api/v1/categories/, /api/v1/audiences/, /api/v1/places/ and /api/v1/organizations/ (same domain)
+- One event in each format (the sample event):
+  - JSON-LD: https://radar-cultural-bay.vercel.app/api/v1/events/el-arte-virreinal-y-novohispano-en-puebla/schema/
+  - RDF/XML: https://radar-cultural-bay.vercel.app/api/v1/events/el-arte-virreinal-y-novohispano-en-puebla/schema.rdf
+  - iCalendar: https://radar-cultural-bay.vercel.app/api/v1/events/el-arte-virreinal-y-novohispano-en-puebla/calendar.ics
+
+Don't send people to the API root (/api/v1/): it returns 403 because it requires login. Link straight to the endpoints above instead.
+
+Repo: https://github.com/nerlis-otero/CoAfina-Hackathon
+
 ## 🚀 Cómo ejecutar el proyecto localmente
 
 ### Opción A: Docker Compose (recomendado)
