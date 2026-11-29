@@ -191,7 +191,7 @@
         "name": "El Arte Virreinal y Novohispano en Puebla",
         "description": "Muestra curatorial de mas de 80 piezas pictoricas y escultoricas de los siglos XVII y XVIII.",
         "startDate": "2026-12-01T10:00:00-06:00",
-        "endDate": "2026-02-28T18:00:00-06:00",
+        "endDate": "2027-02-28T18:00:00-06:00",
         "location": {
           "@type": "Place",
           "name": "Museo Universitario Casa de los Muñecos BUAP",
