@@ -351,7 +351,7 @@ class HarvesterDashboardView(View):
         for ev in events:
             place_name = escape(ev.place.name) if ev.place else "No asignado"
             place_qid = escape(ev.place.wikidata_id) if (ev.place and ev.place.wikidata_id) else ""
-            wikidata_link = f"<a href='https://www.wikidata.org/wiki/Q{place_qid}' target='_blank'>Q{place_qid}</a>" if place_qid else "<span class='sub-info'>N/A</span>"
+            wikidata_link = f"<a href='https://www.wikidata.org/wiki/{place_qid}' target='_blank'>{place_qid}</a>" if place_qid else "<span class='sub-info'>N/A</span>"
 
             method_map = {
                 'html_microdata': ('m-html', 'JSON-LD / Microdatos HTML'),
@@ -371,16 +371,16 @@ class HarvesterDashboardView(View):
             work_info = ""
             if ev.work_performed_wikidata_id:
                 w_qid = escape(ev.work_performed_wikidata_id)
-                work_info += f"<div class='work-info'>Obra: <a href='https://www.wikidata.org/wiki/Q{w_qid}' target='_blank'>{escape(ev.work_performed_name)} (Q{w_qid})</a></div>"
+                work_info += f"<div class='work-info'>Obra: <a href='https://www.wikidata.org/wiki/{w_qid}' target='_blank'>{escape(ev.work_performed_name)} ({w_qid})</a></div>"
             if ev.performer_name:
                 if ev.performer_wikidata_id:
                     p_qid = escape(ev.performer_wikidata_id)
-                    work_info += f"<div class='work-info'>Elenco: <a href='https://www.wikidata.org/wiki/Q{p_qid}' target='_blank'>{escape(ev.performer_name)} (Q{p_qid})</a></div>"
+                    work_info += f"<div class='work-info'>Elenco: <a href='https://www.wikidata.org/wiki/{p_qid}' target='_blank'>{escape(ev.performer_name)} ({p_qid})</a></div>"
                 else:
                     work_info += f"<div class='work-info'>Elenco: {escape(ev.performer_name)}</div>"
             if ev.parent_org_wikidata_id:
                 po_qid = escape(ev.parent_org_wikidata_id)
-                work_info += f"<div class='work-info'><small>(<a href='https://www.wikidata.org/wiki/Q{po_qid}' target='_blank'>{escape(ev.parent_org_name or po_qid)}</a>)</small></div>"
+                work_info += f"<div class='work-info'><small>(<a href='https://www.wikidata.org/wiki/{po_qid}' target='_blank'>{escape(ev.parent_org_name or po_qid)}</a>)</small></div>"
 
             safe_source = escape(ev.source_url)
             if ev.source_url.startswith(('http://', 'https://')):
@@ -430,7 +430,7 @@ class HarvesterDashboardView(View):
       resBox.textContent = 'Conectando via HTTP con los sitios socios (feed: ' + feedFormat + ')...';
 
       try {
-        const resp = await fetch('/api/v1/harvester/run/?feed_format=' + feedFormat, {{ method: 'POST' }});
+        const resp = await fetch('/api/v1/harvester/run/?feed_format=' + encodeURIComponent(feedFormat), { method: 'POST' });
         const data = await resp.json();
         const hasErrors = data.errors && data.errors.length > 0;
         resBox.style.background = hasErrors ? 'rgba(255, 0, 144, 0.10)' : 'rgba(16, 185, 129, 0.10)';

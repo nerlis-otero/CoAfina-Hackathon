@@ -194,12 +194,14 @@
         "endDate": "2026-02-28T18:00:00-06:00",
         "location": {
           "@type": "Place",
-          "name": "Museo Universitario Casa de los Munecos BUAP",
-          "address": "2 Norte 2, Centro Historico, Puebla, Pue."
+          "name": "Museo Universitario Casa de los Muñecos BUAP",
+          "sameAs": "https://www.wikidata.org/wiki/Q18635037",
+          "address": "2 Norte 2, Centro Histórico, Puebla, Pue."
         },
         "organizer": {
           "@type": "Organization",
-          "name": partnerName
+          "name": partnerName,
+          "sameAs": "https://www.wikidata.org/wiki/Q495032"
         },
         "offers": {
           "@type": "Offer",

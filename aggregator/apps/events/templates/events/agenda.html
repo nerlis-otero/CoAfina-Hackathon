@@ -289,9 +289,9 @@
         <a class="brand" href="/" aria-label="Radar Cultural, inicio"><span>Radar Cultural</span></a>
         <nav id="site-navigation" class="site-nav" aria-label="Principal">
           <a href="/agenda/">Agenda</a>
-          <a href="/#proyecto">Como funciona</a>
-          <a href="/#datos">Datos abiertos</a>
-          <a href="/#comunidad">Comunidad</a>
+          <a href="/harvester/">Harvester</a>
+          <a href="/api/v1/events/">API Abierta</a>
+          <a href="http://127.0.0.1:5000/" target="_blank">Sitios Socios</a>
         </nav>
         <div class="site-header__actions">
           <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema">
@@ -318,10 +318,10 @@
               <header>
                 <h3>{{ event.title }}</h3>
               </header>
-              <time>15 Dic 2026, 19:00 {{ event.time_zone|default:'UTC' }}</time>
+              <time>{{ event.starts_at|date:"d M Y, H:i" }} {{ event.time_zone|default:'UTC' }}</time>
               <p>{{ event.summary }}</p>
               {% if event.place %}
-                <p>Lugar: <strong>{{ event.place.name }}</strong>{{ event.place.locality|default:'' }}{% if event.place.locality and event.place.region %}, {% endif %}{{ event.place.region|default:'' }}</p>
+                <p>Lugar: <strong>{{ event.place.name }}</strong>{% if event.place.locality %}, {{ event.place.locality }}{% endif %}{% if event.place.region %}, {{ event.place.region }}{% endif %}</p>
               {% endif %}
               {% if event.categories.all %}
                 <div class="categories-pill">
