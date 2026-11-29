@@ -5,3 +5,4 @@ whitenoise>=6.8
 rdflib>=7.0
 beautifulsoup4>=4.12
 requests>=2.31
+psycopg[binary]>=3.2,<4
