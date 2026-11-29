@@ -1,3 +1,5 @@
+import sys
+
 from django.core.management.base import BaseCommand
 from apps.harvester.services.engine import run_full_harvest
 
@@ -19,6 +21,8 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        if hasattr(sys.stdout, 'reconfigure'):
+            sys.stdout.reconfigure(encoding='utf-8', errors='replace')
         partner_url = options['partner_url']
         feed_format = options['format']
         self.stdout.write(self.style.NOTICE(f'Iniciando recolección HTTP desde {partner_url} (feed: {feed_format})...'))

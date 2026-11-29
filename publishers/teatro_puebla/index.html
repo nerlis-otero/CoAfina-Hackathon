@@ -5,16 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Teatro Principal de Puebla | Cartelera Oficial</title>
   <meta name="description" content="Cartelera oficial del Teatro Principal de Puebla. Obra escénica, temporadas y danza clásica.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --magenta: #FF0090;
-      --rosa: #FF80C0;
-      --lila: #C080FF;
-      --azul-real: #0033CC;
-      --azul-marino: #000044;
-      --texto: #FFFFFF;
-      --muted: #C9C9C9;
-      --radius: 24px;
+      --ink: #150407;
+      --velvet: #5a0a18;
+      --velvet-deep: #33040e;
+      --gold: #c9a227;
+      --gold-soft: #e8cf8e;
+      --cream: #f5ead4;
+      --muted: #c9b8a2;
+      --line: rgba(201, 162, 39, 0.28);
+      --serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+      --sans: 'Jost', 'Segoe UI', system-ui, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,298 +28,527 @@
 
     body {
       min-height: 100vh;
-      margin: 0;
-      color: var(--texto);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
-      background-color: var(--azul-marino);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.65;
+      background:
+        radial-gradient(ellipse at 50% -15%, #4a0813 0%, #1a0509 48%, #0c0204 100%);
       overflow-x: hidden;
     }
 
-    .mesh-bg {
+    .curtain {
       position: fixed;
       top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: -1;
+      bottom: 0;
+      width: clamp(40px, 13vw, 190px);
+      z-index: 0;
+      pointer-events: none;
       background:
-        radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
-        radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
-        radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
-        var(--azul-marino);
-      background-size: 200% 200%;
-      animation: mesh-move 12s ease-in-out infinite;
-      will-change: transform;
+        repeating-linear-gradient(90deg, #5a0a18 0 18px, #450714 18px 36px, #5f0b1a 36px 54px);
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.75);
+      opacity: 0.85;
+      transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
-
-    @keyframes mesh-move {
-      0% { background-position: 0% 0%; }
-      50% { background-position: 100% 100%; }
-      100% { background-position: 0% 0%; }
+    .curtain--left {
+      left: 0;
+      -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent);
+      mask-image: linear-gradient(90deg, #000 45%, transparent);
     }
-
-    .blob {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(60px);
-      opacity: 0.35;
-      z-index: -1;
-      will-change: transform;
+    .curtain--right {
+      right: 0;
+      -webkit-mask-image: linear-gradient(270deg, #000 45%, transparent);
+      mask-image: linear-gradient(270deg, #000 45%, transparent);
     }
-    .blob-1 {
-      width: 400px; height: 400px;
-      background: var(--magenta);
-      top: -100px; left: -100px;
-      animation: float-blob 10s ease-in-out infinite alternate;
-    }
-    .blob-2 {
-      width: 300px; height: 300px;
-      background: var(--lila);
-      bottom: -50px; right: -50px;
-      animation: float-blob 14s ease-in-out infinite alternate-reverse;
-    }
-    .blob-3 {
-      width: 250px; height: 250px;
-      background: var(--rosa);
-      top: 40%; left: 60%;
-      animation: float-blob 12s ease-in-out infinite alternate;
-    }
+    body.is-open .curtain--left { transform: translateX(-22%); }
+    body.is-open .curtain--right { transform: translateX(22%); }
 
-    @keyframes float-blob {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(40px, -60px) scale(1.15); }
-    }
-
-    a { color: var(--magenta); text-decoration: none; }
-    a:hover { opacity: 0.85; }
-
-    .container { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; position: relative; z-index: 1; }
-
-    header.hero { padding: 5rem 1rem 4rem; position: relative; overflow: hidden; }
-    header.hero::before {
-      content: '';
-      position: absolute;
-      inset: -50% -50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 128, 192, 0.15) 0%, transparent 45%);
-      z-index: -1;
-    }
-
-    .badge-method {
-      display: inline-block;
-      padding: 0.45rem 1rem;
-      border-radius: var(--radius);
-      background: rgba(255, 128, 192, 0.10);
-      border: 1px solid var(--rosa);
-      color: var(--rosa);
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      animation: fade-in-up 0.6s ease-out both;
-    }
-
-    @keyframes fade-in-up {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    header.hero h1 {
-      font-size: clamp(2rem, 5vw, 3rem);
-      font-weight: 800;
-      margin-bottom: 0.75rem;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 50%, var(--azul-real) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-size: 200% auto;
-      animation: text-gradient 4s linear infinite;
-    }
-
-    @keyframes text-gradient {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    header.hero p { color: var(--muted); font-size: 1.05rem; max-width: 640px; margin-bottom: 1rem; }
-
-    .card-event {
-      position: relative;
-      padding: 1.75rem 1.5rem;
-      border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid transparent;
-      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
-        linear-gradient(135deg, var(--magenta), var(--lila));
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      margin-bottom: 1.5rem;
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
-      overflow: hidden;
-      animation: fade-in-up 0.5s ease-out both;
-    }
-
-    .card-event:nth-child(2) { animation-delay: 0.15s; }
-
-    .card-event::before {
-      content: '';
+    .spotlight {
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(255, 0, 144, 0.05), rgba(192, 128, 255, 0.05));
-      opacity: 0;
-      transition: opacity 0.4s ease;
-      border-radius: var(--radius);
+      pointer-events: none;
+      background:
+        conic-gradient(from 180deg at 50% -8%, transparent 0deg, rgba(255, 224, 160, 0.16) 16deg, transparent 34deg),
+        radial-gradient(ellipse 42% 55% at 50% 0%, rgba(255, 218, 150, 0.16), transparent 70%);
+      mix-blend-mode: screen;
     }
 
-    .card-event:hover {
-      transform: translateY(-8px) scale(1.02);
-      border-color: var(--magenta);
-      box-shadow: 0 30px 60px -15px rgba(255, 0, 144, 0.35);
-    }
+    a { color: var(--gold-soft); text-decoration: none; }
+    a:hover { color: var(--gold); }
 
-    .card-event:hover::before { opacity: 1; }
-
-    .card-event header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
-    .badge-event {
-      padding: 0.3rem 0.8rem;
-      border-radius: var(--radius);
-      background: rgba(255, 128, 192, 0.10);
-      border: 1px solid var(--rosa);
-      color: var(--rosa);
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .card-event h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--texto); }
-    .card-event p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.75rem; }
-    .card-event strong { color: var(--texto); }
-    .card-event time { color: var(--magenta); font-weight: 600; }
-
-    .meta-row { display: flex; gap: 0.75rem; align-items: baseline; margin-bottom: 0.5rem; flex-wrap: wrap; }
-    .price { color: var(--magenta); font-weight: 700; }
-
-    .info-panel {
+    .shell {
       position: relative;
-      padding: 1.5rem;
-      border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid transparent;
-      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
-        linear-gradient(135deg, var(--magenta), var(--lila));
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      margin-top: 2rem;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 clamp(1.1rem, 4vw, 2.5rem);
     }
 
-    .info-panel h3 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--texto); }
-    .info-panel p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.75rem; }
-    .code-preview {
-      background: #0b0c10;
-      color: #cbd5e1;
-      padding: 1rem;
-      border-radius: var(--radius);
-      font-size: 0.8rem;
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1.5rem;
+      padding: 1.6rem 0 1.2rem;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+    .topbar__mark {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      letter-spacing: 0.14em;
+      color: var(--gold-soft);
+    }
+    .topbar__meta { color: var(--muted); }
+    .topbar__link { color: var(--muted); border-bottom: 1px solid transparent; }
+    .topbar__link:hover { border-color: var(--gold); }
+
+    .playbill {
+      position: relative;
+      padding: clamp(3rem, 8vw, 6rem) clamp(0.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4rem);
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.6rem;
+    }
+
+    .playbill h1 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(3rem, 11vw, 7.5rem);
+      line-height: 0.86;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+    }
+    .playbill h1 em {
+      display: block;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--gold-soft);
+    }
+    .playbill__place {
+      font-family: var(--serif);
+      font-size: clamp(1.4rem, 3.4vw, 2.1rem);
+      font-style: italic;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+    .playbill__rule {
+      width: min(360px, 70%);
+      height: 1px;
+      margin: 2rem auto;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .playbill__lede {
+      max-width: 46ch;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 1.02rem;
+      font-weight: 300;
+    }
+    .playbill__foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem 2rem;
+      margin-top: 2.4rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+    }
+    .playbill__foot span { position: relative; padding-left: 1.1rem; }
+    .playbill__foot span::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      transform: translateY(-50%) rotate(45deg);
+      background: var(--gold);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 2rem;
+      margin: clamp(3rem, 7vw, 5rem) 0 1.8rem;
+    }
+    .section-head h2 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+      letter-spacing: 0.01em;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .bill-list { display: grid; gap: 1.6rem; }
+
+    .bill {
+      position: relative;
+      display: grid;
+      grid-template-columns: 104px 1fr 104px;
+      background:
+        linear-gradient(180deg, rgba(245, 234, 212, 0.045), rgba(245, 234, 212, 0.015));
+      border: 1px solid var(--line);
+      box-shadow: 0 30px 60px -35px rgba(0, 0, 0, 0.9);
+    }
+    .bill::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(201, 162, 39, 0.14);
+      pointer-events: none;
+    }
+
+    .bill__date {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      padding: 1.5rem 0.75rem;
+      border-right: 1px dashed var(--line);
+      text-align: center;
+    }
+    .bill__day {
+      font-family: var(--serif);
+      font-size: 3.1rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--gold-soft);
+    }
+    .bill__month {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .bill__year { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--muted); }
+
+    .bill__body { padding: 1.8rem clamp(1.2rem, 3vw, 2.2rem); }
+    .bill__type {
+      font-size: 0.68rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.55rem;
+    }
+    .bill__body h3 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 3.4vw, 2.05rem);
+      line-height: 1.12;
+      margin-bottom: 0.8rem;
+      color: var(--cream);
+    }
+    .bill__desc {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 58ch;
+      margin-bottom: 1.4rem;
+    }
+    .bill__meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem 1.6rem;
+      border-top: 1px solid var(--line);
+      padding-top: 1.2rem;
+    }
+    .bill__meta dt {
+      font-size: 0.64rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.2rem;
+    }
+    .bill__meta dd {
+      font-size: 0.94rem;
+      color: var(--cream);
+      line-height: 1.45;
+    }
+    .bill__meta time { color: var(--gold-soft); }
+    .price { font-family: var(--serif); font-size: 1.25rem; color: var(--gold-soft); }
+    .price small { font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.16em; color: var(--muted); }
+
+    .bill__stub {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px dashed var(--line);
+      padding: 1rem 0.5rem;
+    }
+    .bill__stub span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 0.64rem;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .tech {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(1.5rem, 4vw, 3rem);
+      margin: clamp(3.5rem, 8vw, 5.5rem) 0;
+      padding-top: clamp(2.5rem, 6vw, 4rem);
+      border-top: 1px solid var(--line);
+    }
+    .tech h2 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      margin-bottom: 1rem;
+    }
+    .tech p { color: var(--muted); font-size: 0.98rem; margin-bottom: 1rem; max-width: 52ch; }
+    .tech strong { color: var(--gold-soft); font-weight: 500; }
+    .code {
+      background: #0b0204;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--gold);
+      padding: 1.2rem 1.3rem;
       overflow-x: auto;
-      border: 1px solid rgba(255, 128, 192, 0.15);
+      font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      color: #d9c9a8;
     }
-
-    .callout {
-      margin-top: 1rem;
-      padding: 1rem;
-      border-radius: var(--radius);
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.2);
-      color: #a7f3d0;
-      font-size: 0.9rem;
+    .code .k { color: var(--gold); }
+    .tech__notes {
+      display: grid;
+      gap: 1rem;
+      margin-top: 1.4rem;
     }
-    .callout strong { color: #34d399; }
+    .tech__note {
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      background: rgba(245, 234, 212, 0.02);
+    }
+    .tech__note b {
+      display: block;
+      font-size: 0.66rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.3rem;
+      font-weight: 500;
+    }
+    .tech__note span { color: var(--muted); font-size: 0.9rem; }
 
-    @media (max-width: 640px) { .container { padding: 1rem; } }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 2.2rem 0 3rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+    }
+    footer a { color: var(--gold-soft); }
+
+    @media (max-width: 760px) {
+      .bill { grid-template-columns: 78px 1fr; }
+      .bill__stub { display: none; }
+      .tech { grid-template-columns: 1fr; }
+      .curtain { opacity: 0.5; }
+    }
+    @media (max-width: 480px) {
+      .bill { grid-template-columns: 1fr; }
+      .bill__date {
+        flex-direction: row;
+        gap: 0.6rem;
+        border-right: none;
+        border-bottom: 1px dashed var(--line);
+        padding: 0.9rem 1.2rem;
+        justify-content: flex-start;
+      }
+      .bill__day { font-size: 1.9rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .curtain { transition: none; }
+      html { scroll-behavior: auto; }
+    }
   </style>
 </head>
 <body>
-  <div class="mesh-bg"></div>
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="blob blob-3"></div>
+  <div class="curtain curtain--left" aria-hidden="true"></div>
+  <div class="curtain curtain--right" aria-hidden="true"></div>
 
-  <header class="hero">
-    <div class="container">
-      <span class="badge-method">Socio Simulado 1 Metodo: Microdatos Schema.org JSON-LD</span>
-      <h1>Teatro Principal de Puebla</h1>
-      <p>El teatro en activo mas antiguo de America (Fundado en 1760). Publicacion semantica descentralizada.</p>
-    </div>
-  </header>
+  <div class="shell">
+    <header class="topbar">
+      <span class="topbar__mark">Teatro Principal</span>
+      <span class="topbar__meta">Fundado en 1760 · Centro Histórico de Puebla</span>
+      <a class="topbar__link" href="../">Red de socios</a>
+    </header>
 
-  <main class="container">
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
-      <div>
-        <h2>Cartelera Oficial</h2>
+    <main>
+      <section class="playbill">
+        <div class="spotlight" aria-hidden="true"></div>
+        <p class="kicker">Temporada de invierno · 2026</p>
+        <h1>Teatro<em>Principal</em></h1>
+        <p class="playbill__place">de Puebla</p>
+        <div class="playbill__rule" aria-hidden="true"></div>
+        <p class="playbill__lede">
+          El teatro en activo más antiguo de América abre su escenario a la tragedia clásica
+          y a la danza que sostiene la memoria de Puebla.
+        </p>
+        <div class="playbill__foot">
+          <span>Dos funciones</span>
+          <span>Boletos en taquilla</span>
+          <span>8 Oriente esq. 6 Norte</span>
+        </div>
+      </section>
 
-        <article class="card-event" itemscope itemtype="https://schema.org/TheaterEvent">
-          <header>
-            <span class="badge-event">Teatro Clasico</span>
-          </header>
-          <h3 itemprop="name">Hamlet o la Memoria del Espejo</h3>
-          <div class="meta-row">
-            <strong>Fecha:</strong>
-            <time itemprop="startDate" datetime="2026-12-05T19:00:00-06:00">5 de Diciembre 2026, 19:00 hrs</time>
-          </div>
-          <div class="meta-row">
-            <strong>Costo:</strong>
-            <span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-              <span class="price">$<span itemprop="price">180.00</span> <span itemprop="priceCurrency">MXN</span></span>
-            </span>
-          </div>
-          <p itemprop="description">Adaptacion contemporanea de la tragedia de Shakespeare producida por la Compania Titular de Teatro BUAP en el marco de la temporada de invierno.</p>
-          <p itemprop="location" itemscope itemtype="https://schema.org/Place">
-            Lugar: <span itemprop="name">Teatro Principal de Puebla</span> (Centro Historico)
+      <section aria-labelledby="cartelera-title">
+        <div class="section-head">
+          <h2 id="cartelera-title">Cartelera</h2>
+          <p>Diciembre 2026</p>
+        </div>
+
+        <div class="bill-list">
+          <article class="bill" itemscope itemtype="https://schema.org/TheaterEvent">
+            <div class="bill__date" aria-hidden="true">
+              <span class="bill__day">05</span>
+              <span class="bill__month">Dic</span>
+              <span class="bill__year">2026</span>
+            </div>
+            <div class="bill__body">
+              <p class="bill__type">Teatro clásico</p>
+              <h3 itemprop="name">Hamlet o la Memoria del Espejo</h3>
+              <p class="bill__desc" itemprop="description">
+                Adaptación contemporánea de la tragedia de Shakespeare producida por la
+                Compañía Titular de Teatro BUAP en el marco de la temporada de invierno.
+              </p>
+              <dl class="bill__meta">
+                <div>
+                  <dt>Función</dt>
+                  <dd><time itemprop="startDate" datetime="2026-12-05T19:00:00-06:00">Sábado 5 de diciembre · 19:00 h</time></dd>
+                </div>
+                <div>
+                  <dt>Lugar</dt>
+                  <dd itemprop="location" itemscope itemtype="https://schema.org/Place">
+                    <span itemprop="name">Teatro Principal de Puebla</span>, Centro Histórico
+                  </dd>
+                </div>
+                <div>
+                  <dt>Compañía</dt>
+                  <dd itemprop="performer" itemscope itemtype="https://schema.org/PerformingGroup">
+                    <span itemprop="name">Compañía Titular de Teatro BUAP</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Localidad</dt>
+                  <dd>
+                    <span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                      <span class="price">$<span itemprop="price">180</span> <small itemprop="priceCurrency">MXN</small></span>
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <div class="bill__stub" aria-hidden="true"><span>Admisión general</span></div>
+          </article>
+
+          <article class="bill" itemscope itemtype="https://schema.org/DanceEvent">
+            <div class="bill__date" aria-hidden="true">
+              <span class="bill__day">12</span>
+              <span class="bill__month">Dic</span>
+              <span class="bill__year">2026</span>
+            </div>
+            <div class="bill__body">
+              <p class="bill__type">Danza folclórica</p>
+              <h3 itemprop="name">Gala Tradicional: Ballet Folclórico de Puebla</h3>
+              <p class="bill__desc" itemprop="description">
+                Recorrido coreográfico por sones huastecos, jarabes poblanos y la danza de los quetzales.
+              </p>
+              <dl class="bill__meta">
+                <div>
+                  <dt>Función</dt>
+                  <dd><time itemprop="startDate" datetime="2026-12-12T18:00:00-06:00">Sábado 12 de diciembre · 18:00 h</time></dd>
+                </div>
+                <div>
+                  <dt>Lugar</dt>
+                  <dd itemprop="location" itemscope itemtype="https://schema.org/Place">
+                    <span itemprop="name">Teatro Principal de Puebla</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Entrada</dt>
+                  <dd>Cortesía con boleto</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="bill__stub" aria-hidden="true"><span>Entrada libre</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tech" aria-labelledby="datos-title">
+        <div>
+          <h2 id="datos-title">Bajo el telón: los datos</h2>
+          <p>
+            Este portal no necesita una API dedicada. La cartelera lleva sus metadatos
+            <strong>Schema.org</strong> incrustados en el propio HTML, en un bloque
+            <code>application/ld+json</code> que cualquier crawler puede leer.
           </p>
-          <p itemprop="performer" itemscope itemtype="https://schema.org/PerformingGroup">
-            Compania: <span itemprop="name">Compania Titular de Teatro BUAP</span>
+          <p>
+            Radar Cultural visita <code>/teatro/</code>, extrae el JSON-LD y reconstruye
+            la ficha del evento con su recinto y su compañía.
           </p>
-        </article>
-
-        <article class="card-event" itemscope itemtype="https://schema.org/DanceEvent">
-          <header>
-            <span class="badge-event">Danza Folklorica</span>
-          </header>
-          <h3 itemprop="name">Gala Tradicional: Ballet Folklorico de Puebla</h3>
-          <div class="meta-row">
-            <strong>Fecha:</strong>
-            <time itemprop="startDate" datetime="2026-12-12T18:00:00-06:00">12 de Diciembre 2026, 18:00 hrs</time>
-          </div>
-          <p itemprop="description">Muestra magistral de sones y danzas poblanas representativas.</p>
-          <p itemprop="location" itemscope itemtype="https://schema.org/Place">
-            Lugar: <span itemprop="name">Teatro Principal de Puebla</span>
-          </p>
-        </article>
-      </div>
-
-      <div>
-        <div class="info-panel">
-          <h3>Metadatos Schema.org Integrados</h3>
-          <p>Este sitio no necesita una API dedicada ni bases de datos compartidas. El agregador Radar Cultural lee directamente la etiqueta script type application ld json incrustada en este HTML:</p>
-          <pre class="code-preview"><code>{
-  "@type": "TheaterEvent",
-  "name": "Hamlet o la Memoria del Espejo",
-  "startDate": "2026-12-05T19:00:00-06:00",
-  "location": {
-    "@type": "Place",
-    "name": "Teatro Principal de Puebla"
-  }
-}</code></pre>
-          <div class="callout">
-            <strong>Ventaja:</strong> Maxima autonomia para el recinto y beneficio directo en SEO de Google.<br>
-            <strong>Reto:</strong> El agregador necesita un crawler que visite y analice el HTML periodicamente.
+          <div class="tech__notes">
+            <div class="tech__note">
+              <b>Ventaja</b>
+              <span>Máxima autonomía del recinto y beneficio directo en el SEO de Google.</span>
+            </div>
+            <div class="tech__note">
+              <b>Reto</b>
+              <span>El agregador debe rastrear y analizar el HTML periódicamente.</span>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </main>
+        <div>
+          <pre class="code"><code><span class="k">"@type"</span>: "TheaterEvent",
+<span class="k">"name"</span>: "Hamlet o la Memoria del Espejo",
+<span class="k">"startDate"</span>: "2026-12-05T19:00:00-06:00",
+<span class="k">"location"</span>: {
+  <span class="k">"@type"</span>: "Place",
+  <span class="k">"name"</span>: "Teatro Principal de Puebla",
+  <span class="k">"sameAs"</span>: "https://www.wikidata.org/wiki/Q18286474"
+},
+<span class="k">"workPerformed"</span>: {
+  <span class="k">"name"</span>: "Hamlet",
+  <span class="k">"author"</span>: "William Shakespeare"
+}</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Teatro Principal de Puebla · 8 Oriente esq. 6 Norte, Centro Histórico</span>
+      <span>Recinto en <a href="https://www.wikidata.org/wiki/Q18286474" target="_blank" rel="noopener noreferrer">Wikidata Q18286474</a></span>
+    </footer>
+  </div>
 
   <script type="application/ld+json">
   [
@@ -411,11 +645,7 @@
   </script>
 
   <script>
-    const bg = document.querySelector('.mesh-bg');
-    window.addEventListener('scroll', () => {
-      const offset = window.pageYOffset * 0.4;
-      bg.style.transform = 'translateY(' + offset + 'px)';
-    });
+    requestAnimationFrame(() => document.body.classList.add('is-open'));
   </script>
 </body>
 </html>

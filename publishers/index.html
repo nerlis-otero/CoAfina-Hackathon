@@ -3,17 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Red de Sitios Socios | Radar Cultural Demo</title>
+  <title>Red de Sitios Socios | Radar Cultural</title>
+  <meta name="description" content="Tres portales culturales simulados que publican datos abiertos con tres métodos distintos: microdatos HTML, feeds descargables y widget.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --magenta: #FF0090;
-      --rosa: #FF80C0;
-      --lila: #C080FF;
-      --azul-real: #0033CC;
-      --azul-marino: #000044;
-      --texto: #FFFFFF;
-      --muted: #C9C9C9;
-      --radius: 24px;
+      --ink: #070910;
+      --panel: #0d1220;
+      --signal: #5fe0c8;
+      --sand: #ede0c8;
+      --muted: #8c97a8;
+      --line: rgba(237, 224, 200, 0.14);
+      --teatro: #c9a227;
+      --teatro-dark: #5a0a18;
+      --jazz: #e3a93c;
+      --jazz-dark: #1f6b64;
+      --museo: #1e3a5f;
+      --museo-warm: #a64b2a;
+      --display: 'Syne', 'Segoe UI', system-ui, sans-serif;
+      --body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,362 +32,439 @@
 
     body {
       min-height: 100vh;
-      margin: 0;
-      color: var(--texto);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--sand);
+      font-family: var(--body);
       line-height: 1.6;
-      background-color: var(--azul-marino);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(95, 224, 200, 0.10) 0%, transparent 34%),
+        radial-gradient(circle at 84% 84%, rgba(227, 169, 60, 0.07) 0%, transparent 32%),
+        var(--ink);
       overflow-x: hidden;
     }
 
-    /* --- Fondo dinámico no sólido: mesh gradient animado --- */
-    .mesh-bg {
+    .grid-bg {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: -1;
-      background:
-        radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
-        radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
-        radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
-        var(--azul-marino);
-      background-size: 200% 200%;
-      animation: mesh-move 12s ease-in-out infinite;
-      will-change: transform;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.4;
+      background-image:
+        linear-gradient(rgba(237, 224, 200, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(237, 224, 200, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
+      mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
     }
 
-    @keyframes mesh-move {
-      0% { background-position: 0% 0%; }
-      50% { background-position: 100% 100%; }
-      100% { background-position: 0% 0%; }
-    }
+    a { color: var(--signal); text-decoration: none; }
+    a:hover { color: var(--sand); }
 
-    /* --- Blobs flotantes decorativos --- */
-    .blob {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(60px);
-      opacity: 0.35;
-      z-index: -1;
-      will-change: transform;
-    }
-    .blob-1 {
-      width: 400px; height: 400px;
-      background: var(--magenta);
-      top: -100px; left: -100px;
-      animation: float-blob 10s ease-in-out infinite alternate;
-    }
-    .blob-2 {
-      width: 300px; height: 300px;
-      background: var(--lila);
-      bottom: -50px; right: -50px;
-      animation: float-blob 14s ease-in-out infinite alternate-reverse;
-    }
-    .blob-3 {
-      width: 250px; height: 250px;
-      background: var(--rosa);
-      top: 40%; left: 60%;
-      animation: float-blob 12s ease-in-out infinite alternate;
-    }
-
-    @keyframes float-blob {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(40px, -60px) scale(1.15); }
-    }
-
-    a { color: var(--magenta); text-decoration: none; }
-    a:hover { opacity: 0.85; }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 2rem 1rem;
+    .shell {
       position: relative;
       z-index: 1;
-    }
-
-    /* --- Header --- */
-    header.hero {
-      padding: 5rem 1rem 4rem;
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.45rem 1rem;
-      border-radius: var(--radius);
-      background: rgba(255, 128, 192, 0.10);
-      border: 1px solid var(--rosa);
-      color: var(--rosa);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      margin-bottom: 1rem;
-      animation: fade-in-up 0.6s ease-out both;
-    }
-
-    @keyframes fade-in-up {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    header.hero h1 {
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      font-weight: 800;
-      margin-bottom: 1rem;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 50%, var(--azul-real) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-size: 200% auto;
-      animation: text-gradient 4s linear infinite;
-      animation: fade-in-up 0.8s ease-out both, text-gradient 4s linear infinite;
-    }
-
-    @keyframes text-gradient {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    header.hero p {
-      color: var(--muted);
-      font-size: 1.1rem;
-      max-width: 640px;
+      max-width: 1120px;
       margin: 0 auto;
-      animation: fade-in-up 1s ease-out both;
+      padding: 0 clamp(1.1rem, 4vw, 2.5rem);
     }
 
-    /* --- Grid / Cards dinámicas --- */
-    .grid {
+    .hub-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.6rem 1.5rem;
+      padding: 1.6rem 0 1.2rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .hub-header__mark {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
+      color: var(--sand);
+    }
+    .hub-header__mark span { color: var(--signal); }
+    .hub-header__meta {
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hub-hero {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.5rem;
-      margin: 3rem 0;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: clamp(2rem, 6vw, 4rem);
+      align-items: center;
+      padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.5rem, 6vw, 4.5rem);
+      border-bottom: 1px solid var(--line);
     }
+    .hub-hero__eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--signal);
+      margin-bottom: 1.2rem;
+    }
+    .hub-hero h1 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(2.4rem, 6.5vw, 4.6rem);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--sand);
+    }
+    .hub-hero h1 em {
+      font-style: normal;
+      color: var(--signal);
+    }
+    .hub-hero__lede {
+      max-width: 48ch;
+      margin-top: 1.4rem;
+      color: var(--muted);
+      font-size: 1.04rem;
+    }
+    .hub-hero__lede strong { color: var(--sand); font-weight: 500; }
 
-    .partner-card {
+    .radar {
       position: relative;
-      padding: 2.5rem 2rem;
-      border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid transparent;
-      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
-        linear-gradient(135deg, var(--magenta), var(--lila));
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease;
+      aspect-ratio: 1 / 1;
+      width: min(100%, 420px);
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 1px solid rgba(95, 224, 200, 0.35);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(95, 224, 200, 0.08) 0%, transparent 60%),
+        repeating-radial-gradient(circle at 50% 50%, transparent 0 58px, rgba(95, 224, 200, 0.12) 58px 59px);
+      box-shadow: inset 0 0 60px rgba(95, 224, 200, 0.08);
       overflow: hidden;
-      animation: fade-in-up 0.6s ease-out both;
     }
-
-    .partner-card:nth-child(2) { animation-delay: 0.15s; }
-    .partner-card:nth-child(3) { animation-delay: 0.3s; }
-
-    .partner-card::before {
-      content: '';
+    .radar::before,
+    .radar::after {
+      content: "";
+      position: absolute;
+      background: rgba(95, 224, 200, 0.14);
+    }
+    .radar::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+    .radar::after { top: 50%; left: 0; right: 0; height: 1px; }
+    .radar__sweep {
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(255, 0, 144, 0.05), rgba(192, 128, 255, 0.05));
-      opacity: 0;
-      transition: opacity 0.4s ease;
-      border-radius: var(--radius);
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(95, 224, 200, 0.42) 0deg, rgba(95, 224, 200, 0.06) 38deg, transparent 70deg, transparent 360deg);
+      animation: sweep 6s linear infinite;
+    }
+    @keyframes sweep { to { transform: rotate(360deg); } }
+    .radar__blip {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--signal);
+      box-shadow: 0 0 14px 3px rgba(95, 224, 200, 0.5);
+    }
+    .radar__blip--1 { top: 30%; left: 64%; }
+    .radar__blip--2 { top: 66%; left: 38%; }
+    .radar__blip--3 { top: 48%; left: 20%; }
+    .radar__core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--sand);
+      box-shadow: 0 0 0 6px rgba(237, 224, 200, 0.08);
+    }
+    .radar__caption {
+      position: absolute;
+      left: 50%;
+      bottom: 12%;
+      transform: translateX(-50%);
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
-    .partner-card:hover {
-      transform: translateY(-10px) scale(1.02);
-      border-color: var(--magenta);
-      box-shadow: 0 30px 60px -15px rgba(255, 0, 144, 0.35);
+    .partners {
+      padding: clamp(2.5rem, 6vw, 4rem) 0 0;
     }
-
-    .partner-card:hover::before { opacity: 1; }
-
-    .partner-card header {
+    .partners__head {
       display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 2rem;
+      margin-bottom: 1.8rem;
     }
-
-    .method-badge {
-      padding: 0.35rem 0.85rem;
-      border-radius: var(--radius);
-      background: rgba(255, 128, 192, 0.10);
-      border: 1px solid var(--rosa);
-      color: var(--rosa);
-      font-size: 0.7rem;
+    .partners__head h2 {
+      font-family: var(--display);
       font-weight: 700;
-      letter-spacing: 0.05em;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      letter-spacing: -0.01em;
+    }
+    .partners__head p {
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
     }
 
-    .partner-card h3 {
-      font-size: 1.25rem;
+    .partner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .partner {
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .partner:hover { transform: translateY(-4px); border-color: rgba(237, 224, 200, 0.3); }
+
+    .partner__band {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.7rem 1.1rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .partner__num { font-family: var(--display); font-size: 0.85rem; letter-spacing: 0; }
+    .partner--teatro .partner__band { background: linear-gradient(90deg, var(--teatro-dark), #2c050c); color: var(--teatro); }
+    .partner--jazz .partner__band { background: linear-gradient(90deg, #0a2a28, var(--jazz-dark)); color: var(--jazz); }
+    .partner--museo .partner__band { background: linear-gradient(90deg, var(--museo), #102033); color: #c9d8ea; }
+
+    .partner__body { padding: 1.5rem 1.3rem 1.6rem; display: flex; flex-direction: column; flex: 1; }
+    .partner__swatches { display: flex; gap: 4px; margin-bottom: 1.1rem; }
+    .partner__swatches span { height: 6px; flex: 1; }
+    .partner--teatro .partner__swatches span:nth-child(1) { background: var(--teatro-dark); }
+    .partner--teatro .partner__swatches span:nth-child(2) { background: var(--teatro); }
+    .partner--teatro .partner__swatches span:nth-child(3) { background: var(--sand); }
+    .partner--jazz .partner__swatches span:nth-child(1) { background: var(--jazz-dark); }
+    .partner--jazz .partner__swatches span:nth-child(2) { background: var(--jazz); }
+    .partner--jazz .partner__swatches span:nth-child(3) { background: #f2cf85; }
+    .partner--museo .partner__swatches span:nth-child(1) { background: var(--museo); }
+    .partner--museo .partner__swatches span:nth-child(2) { background: var(--museo-warm); }
+    .partner--museo .partner__swatches span:nth-child(3) { background: #f3eadb; }
+
+    .partner h3 {
+      font-family: var(--display);
       font-weight: 700;
-      margin-bottom: 0.75rem;
-      color: var(--texto);
+      font-size: 1.3rem;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.7rem;
+      color: var(--sand);
     }
-
-    .partner-card p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 1.5rem;
-      line-height: 1.7;
-    }
-
-    .partner-card code {
-      color: var(--magenta);
-      font-size: 0.85rem;
-    }
-
-    .partner-card strong { color: var(--texto); }
-
-    .partner-card footer {
+    .partner p { color: var(--muted); font-size: 0.93rem; margin-bottom: 0.6rem; }
+    .partner p strong { color: var(--sand); font-weight: 500; }
+    .partner__venue { font-size: 0.82rem !important; color: var(--muted); }
+    .partner__link {
       margin-top: auto;
-      padding-top: 1.5rem;
-      border-top: 1px solid rgba(255, 128, 192, 0.15);
+      padding-top: 1.2rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--signal);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
     }
+    .partner__link::after { content: "\2192"; transition: transform 0.2s ease; }
+    .partner:hover .partner__link::after { transform: translateX(4px); }
 
-    .partner-card a.btn {
-      display: inline-block;
-      width: 100%;
-      padding: 1rem 1.5rem;
-      border-radius: var(--radius);
-      background: linear-gradient(135deg, var(--magenta) 0%, var(--rosa) 100%);
-      border: none;
-      color: var(--azul-marino);
+    .flow {
+      padding: clamp(3rem, 7vw, 5rem) 0;
+      margin-top: clamp(2.5rem, 6vw, 4rem);
+      border-top: 1px solid var(--line);
+    }
+    .flow h2 {
+      font-family: var(--display);
       font-weight: 700;
-      text-align: center;
-      text-decoration: none;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      box-shadow: 0 10px 25px -5px rgba(255, 0, 144, 0.3);
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      margin-bottom: 0.6rem;
     }
+    .flow__intro { color: var(--muted); max-width: 60ch; margin-bottom: 2rem; }
 
-    .partner-card a.btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 20px 40px -10px rgba(255, 0, 144, 0.5);
-      filter: brightness(1.1);
+    .flow__steps {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--line);
     }
-
-    /* --- Explainer dinámico --- */
-    .explainer {
-      margin-top: 4rem;
-      padding: 3rem;
-      border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid transparent;
-      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
-        linear-gradient(135deg, var(--magenta), var(--lila));
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      animation: fade-in-up 0.8s ease-out both;
+    .flow__step {
+      padding: 1.6rem 1.4rem 1.6rem 0;
+      border-bottom: 1px solid var(--line);
     }
-
-    .explainer h3 {
-      font-size: 1.25rem;
-      margin-bottom: 1rem;
-      color: var(--texto);
+    .flow__method {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.55rem;
+      border: 1px solid var(--signal);
+      color: var(--signal);
+      margin-bottom: 0.9rem;
     }
+    .flow__step:nth-child(3) .flow__method { border-color: var(--jazz); color: var(--jazz); }
+    .flow__step h3 {
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+      color: var(--sand);
+    }
+    .flow__step p { color: var(--muted); font-size: 0.9rem; max-width: 34ch; }
 
-    .explainer p, .explainer li {
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 2rem 0 3rem;
+      border-top: 1px solid var(--line);
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
     }
 
-    .explainer ul {
-      margin-top: 1rem;
-      padding-left: 1.25rem;
+    @media (max-width: 860px) {
+      .hub-hero { grid-template-columns: 1fr; }
+      .radar { order: -1; width: min(78vw, 340px); }
     }
-
-    .explainer li { margin-bottom: 0.5rem; }
-
-    .explainer code {
-      color: var(--magenta);
-      background: rgba(255, 255, 255, 0.05);
-      padding: 0.1rem 0.4rem;
-      border-radius: var(--radius);
-      font-size: 0.85rem;
-    }
-
     @media (max-width: 640px) {
-      .grid { grid-template-columns: 1fr; }
-      .explainer { padding: 1.5rem; }
+      .flow__step { padding-right: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .radar__sweep { animation: none; }
+      .partner, .partner__link::after { transition: none; }
+      html { scroll-behavior: auto; }
     }
   </style>
 </head>
 <body>
-  <div class="mesh-bg"></div>
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="blob blob-3"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
 
-  <header class="hero">
-    <div class="container">
-      <span class="badge">Reto 09 Radar Cultural Ecosistema Federado</span>
-      <h1>Portales de Socios Culturales Simulados</h1>
-      <p>Entorno de demostracion con 3 sitios web independientes que publican datos abiertos mediante 3 metodos diferentes.</p>
-    </div>
-  </header>
+  <div class="shell">
+    <header class="hub-header">
+      <span class="hub-header__mark">Radar<span>.</span>Cultural</span>
+      <span class="hub-header__meta">Red de sitios socios · Puebla, México</span>
+    </header>
 
-  <main class="container">
-    <div class="grid">
-      <article class="partner-card">
-        <header>
-          <span class="method-badge">Metodo 1 Microdatos HTML</span>
-        </header>
-        <h3>Teatro Principal de Puebla</h3>
-        <p>Publicacion semantica descentralizada incrustando schema:TheaterEvent en el HTML de cada pagina.</p>
-        <p>Lugar: Teatro Principal de Puebla.</p>
-        <footer>
-          <a href="/teatro/" class="btn">Visitar Portal del Teatro</a>
-        </footer>
-      </article>
+    <main>
+      <section class="hub-hero" aria-labelledby="hub-title">
+        <div>
+          <p class="hub-hero__eyebrow">Ecosistema federado de datos culturales</p>
+          <h1 id="hub-title">Tres portales.<br>Tres formas de <em>publicar</em>.</h1>
+          <p class="hub-hero__lede">
+            Tres instituciones culturales de Puebla publican su cartelera de forma autónoma,
+            cada una con el método que le funciona. Radar Cultural las recoge, las enlaza con
+            <strong>Schema.org y Wikidata</strong> y las redistribuye en formatos abiertos.
+          </p>
+        </div>
+        <div class="radar" aria-hidden="true">
+          <div class="radar__sweep"></div>
+          <span class="radar__blip radar__blip--1"></span>
+          <span class="radar__blip radar__blip--2"></span>
+          <span class="radar__blip radar__blip--3"></span>
+          <span class="radar__core"></span>
+          <span class="radar__caption">Señal cultural activa</span>
+        </div>
+      </section>
 
-      <article class="partner-card">
-        <header>
-          <span class="method-badge">Metodo 2 Archivos Descargables</span>
-        </header>
-        <h3>Festival de Jazz Puebla</h3>
-        <p>Exposicion de archivos descargables events.json (JSON-LD) y events.csv. Modelo de evento complejo con super-evento y sub-eventos.</p>
-        <p>Recintos: Complejo Cultural Universitario BUAP, Museo Amparo, Casa de la Cultura de Puebla.</p>
-        <footer>
-          <a href="/festival/" class="btn">Visitar Portal del Festival</a>
-        </footer>
-      </article>
+      <section class="partners" aria-labelledby="socios-title">
+        <div class="partners__head">
+          <h2 id="socios-title">Sitios socios</h2>
+          <p>Elige un portal para visitarlo</p>
+        </div>
 
-      <article class="partner-card">
-        <header>
-          <span class="method-badge">Metodo 3 Widget Integrado</span>
-        </header>
-        <h3>Museo Universitario BUAP</h3>
-        <p>Integra el Widget JS de Radar Cultural para envio directo de fichas de exposiciones.</p>
-        <p>Lugar: Museo Universitario Casa de los Munecos.</p>
-        <footer>
-          <a href="/museo/" class="btn">Visitar Portal del Museo</a>
-        </footer>
-      </article>
-    </div>
+        <div class="partner-grid">
+          <article class="partner partner--teatro">
+            <div class="partner__band">
+              <span class="partner__num">01</span>
+              <span>Microdatos HTML</span>
+            </div>
+            <div class="partner__body">
+              <div class="partner__swatches" aria-hidden="true"><span></span><span></span><span></span></div>
+              <h3>Teatro Principal de Puebla</h3>
+              <p>Cartelera con <strong>JSON-LD incrustado</strong> en el HTML de cada función.</p>
+              <p class="partner__venue">Recinto fundado en 1760, Centro Histórico.</p>
+              <a class="partner__link" href="/teatro/">Entrar al teatro</a>
+            </div>
+          </article>
 
-    <section class="explainer">
-      <h3>Como interactua el Agregador Radar Cultural</h3>
-      <p>El agregador central no depende de que los socios utilicen el mismo software o CMS. A traves de su modulo Harvester:</p>
-      <ul>
-        <li>Ejecuta un web crawler sobre /teatro/ y extrae el JSON-LD del HTML.</li>
-        <li>Consume el feed descargable de /festival/events.json y reconstruye el arbol jerarquico de sub-eventos.</li>
-        <li>Recibe por API webhook las publicaciones instantaneas provenientes del widget de /museo/.</li>
-      </ul>
-    </section>
-  </main>
+          <article class="partner partner--jazz">
+            <div class="partner__band">
+              <span class="partner__num">02</span>
+              <span>Feeds descargables</span>
+            </div>
+            <div class="partner__body">
+              <div class="partner__swatches" aria-hidden="true"><span></span><span></span><span></span></div>
+              <h3>Festival de Jazz Puebla</h3>
+              <p>Programa de <strong>super-evento y sub-eventos</strong> en JSON-LD y CSV.</p>
+              <p class="partner__venue">Tres sedes: CCU BUAP, Museo Amparo y Casa de la Cultura.</p>
+              <a class="partner__link" href="/festival/">Entrar al festival</a>
+            </div>
+          </article>
 
-  <script>
-    const bg = document.querySelector('.mesh-bg');
-    window.addEventListener('scroll', () => {
-      const offset = window.pageYOffset * 0.4;
-      bg.style.transform = 'translateY(' + offset + 'px)';
-    });
-  </script>
+          <article class="partner partner--museo">
+            <div class="partner__band">
+              <span class="partner__num">03</span>
+              <span>Widget embebido</span>
+            </div>
+            <div class="partner__body">
+              <div class="partner__swatches" aria-hidden="true"><span></span><span></span><span></span></div>
+              <h3>Museo Casa de los Muñecos</h3>
+              <p>Exposición virreinal enviada a la red con un <strong>widget de dos líneas</strong>.</p>
+              <p class="partner__venue">Museo universitario de la BUAP, Centro Histórico.</p>
+              <a class="partner__link" href="/museo/">Entrar al museo</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="flow" aria-labelledby="flujo-title">
+        <h2 id="flujo-title">Cómo se cosecha</h2>
+        <p class="flow__intro">
+          El agregador no exige un software común. Su motor Harvester se adapta a la forma
+          en que cada socio ya trabaja.
+        </p>
+        <ol class="flow__steps">
+          <li class="flow__step">
+            <span class="flow__method">Pull</span>
+            <h3>Rastreo HTML</h3>
+            <p>Visita <code>/teatro/</code> y extrae el JSON-LD incrustado en la cartelera.</p>
+          </li>
+          <li class="flow__step">
+            <span class="flow__method">Pull</span>
+            <h3>Descarga del feed</h3>
+            <p>Lee <code>/festival/events.json</code> y reconstruye el árbol de sub-eventos.</p>
+          </li>
+          <li class="flow__step">
+            <span class="flow__method">Push</span>
+            <h3>Widget en tiempo real</h3>
+            <p>Recibe la ficha del museo por API en el instante en que se publica.</p>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <span>Radar Cultural · Prototipo de datos abiertos culturales</span>
+      <span>La cultura sucede. Que nadie se la pierda.</span>
+    </footer>
+  </div>
 </body>
 </html>

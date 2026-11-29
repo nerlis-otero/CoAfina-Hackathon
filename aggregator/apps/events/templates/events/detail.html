@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#000044" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#07090f" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f4efe3" media="(prefers-color-scheme: light)">
     <meta name="description" content="{{ event.summary }}">
     <meta property="og:type" content="event">
     <meta property="og:site_name" content="Radar Cultural">
@@ -13,301 +14,9 @@
     {% if image %}<meta property="og:image" content="{{ image.contentUrl }}">{% endif %}
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <style>
-      :root {
-        --magenta: #FF0090;
-        --rosa: #FF80C0;
-        --lila: #C080FF;
-        --azul-real: #0033CC;
-        --azul-marino: #000044;
-        --texto: #FFFFFF;
-        --muted: #C9C9C9;
-        --radius: 24px;
-      }
-
-      * { box-sizing: border-box; margin: 0; padding: 0; }
-
-      html { background: var(--azul-marino); color: var(--texto); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; }
-
-      body {
-        min-height: 100vh;
-        background:
-          radial-gradient(circle at 15% 20%, rgba(255, 128, 192, 0.06) 0%, transparent 45%),
-          radial-gradient(circle at 80% 75%, rgba(192, 128, 255, 0.05) 0%, transparent 45%),
-          var(--azul-marino);
-        background-attachment: fixed;
-      }
-
-      .mesh-bg {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        z-index: -1;
-        background:
-          radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
-          radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
-          radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
-          radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
-          var(--azul-marino);
-        background-size: 200% 200%;
-        animation: mesh-move 12s ease-in-out infinite;
-        will-change: transform;
-      }
-
-      @keyframes mesh-move {
-        0% { background-position: 0% 0%; }
-        50% { background-position: 100% 100%; }
-        100% { background-position: 0% 0%; }
-      }
-
-      .blob {
-        position: fixed;
-        border-radius: 50%;
-        filter: blur(60px);
-        opacity: 0.35;
-        z-index: -1;
-        will-change: transform;
-      }
-      .blob-1 {
-        width: 400px; height: 400px;
-        background: var(--magenta);
-        top: -100px; left: -100px;
-        animation: float-blob 10s ease-in-out infinite alternate;
-      }
-      .blob-2 {
-        width: 300px; height: 300px;
-        background: var(--lila);
-        bottom: -50px; right: -50px;
-        animation: float-blob 14s ease-in-out infinite alternate-reverse;
-      }
-      .blob-3 {
-        width: 250px; height: 250px;
-        background: var(--rosa);
-        top: 40%; left: 60%;
-        animation: float-blob 12s ease-in-out infinite alternate;
-      }
-
-      @keyframes float-blob {
-        0% { transform: translate(0, 0) scale(1); }
-        100% { transform: translate(40px, -60px) scale(1.15); }
-      }
-
-      a { color: var(--magenta); text-decoration: none; }
-      a:hover { opacity: 0.9; }
-
-      .skip-link {
-        position: absolute; left: -9999px; top: auto; width: 1px; height: 1px;
-        overflow: hidden; z-index: -9999;
-      }
-
-      .site-header {
-        position: sticky; top: 0;
-        background: rgba(5, 5, 7, 0.8);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--magenta);
-        z-index: 100;
-      }
-
-      .site-header__inner {
-        max-width: 960px;
-        margin: 0 auto;
-        padding: 1rem;
-        display: flex; align-items: center; justify-content: space-between;
-      }
-
-      .brand {
-        font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none;
-        background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-
-      .site-nav { display: none; gap: 1.5rem; align-items: center; }
-      .site-nav a { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
-      .site-nav a:hover { color: var(--magenta); }
-
-      .site-header__actions { display: flex; align-items: center; gap: 0.5rem; }
-
-      .theme-toggle, .menu-toggle {
-        background: transparent; border: none; color: var(--texto); cursor: pointer;
-        padding: 0.5rem; border-radius: var(--radius);
-      }
-      .theme-toggle:hover, .menu-toggle:hover { background: rgba(255,255,255,0.05); }
-
-      .theme-toggle__track { position: relative; width: 44px; height: 24px; border-radius: var(--radius); background: rgba(255,255,255,0.08); border: 1px solid var(--magenta); display: inline-block; }
-      .theme-toggle__icon { position: absolute; top: 50%; left: 4px; width: 16px; height: 16px; transform: translateY(-50%); fill: var(--muted); transition: all 0.3s; }
-      .theme-toggle__thumb { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: var(--radius); background: #fff; transition: all 0.3s; }
-
-      .menu-toggle span { display: block; width: 22px; height: 2px; background: var(--texto); margin: 4px 0; border-radius: var(--radius); }
-
-      main { max-width: 960px; margin: 0 auto; padding: 3rem 1rem 4rem; }
-
-      .back {
-        display: inline-flex; align-items: center; gap: 0.4rem;
-        color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem;
-      }
-      .back:hover { color: var(--magenta); }
-
-      .intro { margin-bottom: 2rem; }
-      .eyebrow {
-        display: inline-flex; align-items: center; gap: 0.4rem;
-        padding: 0.35rem 0.85rem;
-        border-radius: var(--radius);
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--magenta);
-        color: var(--magenta);
-        font-size: 0.75rem;
-        font-weight: 700;
-        margin-bottom: 0.75rem;
-      }
-      h1 {
-        font-size: clamp(2rem, 5vw, 3rem);
-        font-weight: 800;
-        margin-bottom: 0.75rem;
-        letter-spacing: -0.02em;
-        color: #fff;
-      }
-      .summary { color: var(--muted); font-size: 1.1rem; max-width: 720px; margin-bottom: 1rem; }
-      .status {
-        display: inline-block;
-        padding: 0.35rem 0.85rem;
-        border-radius: var(--radius);
-        background: rgba(255, 128, 192, 0.10);
-        border: 1px solid var(--rosa);
-        color: var(--rosa);
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-      }
-
-      figure.cover {
-        border-radius: var(--radius);
-        overflow: hidden;
-        border: 1px solid var(--magenta);
-        background: rgba(255,255,255,0.03);
-        margin-bottom: 2rem;
-      }
-      figure.cover img { width: 100%; height: auto; display: block; }
-      figcaption {
-        padding: 0.75rem 1rem;
-        font-size: 0.85rem;
-        color: var(--muted);
-        border-top: 1px solid var(--magenta);
-        background: rgba(0,0,0,0.2);
-      }
-      figcaption a { color: var(--magenta); }
-
-      .content-grid {
-        display: grid;
-        grid-template-columns: 1fr 320px;
-        gap: 2rem;
-        align-items: start;
-      }
-
-      section { margin-bottom: 2rem; }
-      h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.75rem; color: #fff; }
-
-      .description { color: var(--muted); font-size: 0.98rem; line-height: 1.8; }
-      .description a { color: var(--magenta); }
-
-      .categories { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
-      .categories li {
-        padding: 0.35rem 0.8rem;
-        border-radius: var(--radius);
-        background: rgba(192, 128, 255, 0.10);
-        border: 1px solid rgba(192, 128, 255, 0.2);
-        color: var(--lila);
-        font-size: 0.8rem;
-        font-weight: 600;
-      }
-
-      .program-list { list-style: none; margin-top: 0.5rem; }
-      .program-list li {
-        padding: 0.75rem;
-        border-bottom: 1px solid rgba(255,255,255,0.05);
-        color: var(--texto);
-        font-size: 0.95rem;
-      }
-      .program-list li:last-child { border-bottom: none; }
-      .program-list strong { color: var(--magenta); }
-
-      .related-links { list-style: none; margin-top: 0.5rem; }
-      .related-links li { margin-bottom: 0.5rem; }
-
-      .source {
-        display: inline-block;
-        margin-top: 1rem;
-        padding: 0.6rem 1rem;
-        border-radius: var(--radius);
-        background: rgba(255,255,255,0.04);
-        border: 1px solid var(--magenta);
-        color: var(--magenta);
-        font-weight: 600;
-        text-decoration: none;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-      }
-      .source:hover { background: var(--magenta); color: var(--azul-marino); }
-
-      aside { position: sticky; top: 1.5rem; }
-      .detail-section { margin-bottom: 1.5rem; }
-      .detail-section h3 {
-        font-size: 1rem;
-        font-weight: 700;
-        margin-bottom: 0.6rem;
-        color: #fff;
-        display: flex; align-items: center; gap: 0.5rem;
-      }
-
-      dl { color: var(--muted); font-size: 0.95rem; }
-      dt { font-weight: 700; color: #cbd5e1; margin-bottom: 0.25rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
-      dd { margin-bottom: 0.75rem; color: var(--texto); }
-
-      .address { font-size: 0.9rem; color: var(--muted); margin-top: 0.25rem; }
-
-      .calendar {
-        display: inline-block;
-        margin-top: 0.75rem;
-        padding: 0.6rem 1rem;
-        border-radius: var(--radius);
-        background: rgba(255, 128, 192, 0.10);
-        border: 1px solid rgba(255, 128, 192, 0.25);
-        color: #f472b6;
-        font-weight: 600;
-        text-decoration: none;
-        font-size: 0.9rem;
-      }
-      .calendar:hover { background: rgba(255, 128, 192, 0.18); border-color: #f472b6; }
-
-      ul.admission-list { list-style: none; padding-left: 0; margin-top: 0.5rem; }
-      ul.admission-list li { margin-bottom: 0.4rem; color: var(--muted); }
-      ul.admission-list a { color: var(--magenta); }
-
-      footer {
-        margin-top: 4rem;
-        padding: 2rem 1rem;
-        text-align: center;
-        color: var(--muted);
-        font-size: 0.85rem;
-        border-top: 1px solid var(--magenta);
-      }
-
-      @media (max-width: 768px) {
-        .content-grid { grid-template-columns: 1fr; }
-        aside { position: static; }
-        .site-nav { position: absolute; top: 100%; left: 0; right: 0; background: rgba(5,5,7,0.95); flex-direction: column; padding: 1rem; border-bottom: 1px solid var(--magenta); }
-        .site-nav--open { display: flex; }
-        .site-nav a { padding: 0.75rem 0; display: block; }
-      }
-      @media (max-width: 640px) { main { padding: 2rem 1rem 3rem; } }
-
-      script { display: none; }
-    </style>
-    <script type="application/ld+json">{{ schema_json }}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
     <script>
       (() => {
         try {
@@ -322,23 +31,298 @@
         }
       })();
     </script>
+    <style>
+      :root {
+        --bg: #07090f;
+        --panel: #0d1220;
+        --panel-soft: #111827;
+        --text: #ece4d3;
+        --muted: #8b94a3;
+        --signal: #5fe0c8;
+        --amber: #f0b24a;
+        --line: rgba(236, 228, 211, 0.14);
+        --line-strong: rgba(236, 228, 211, 0.28);
+        --header-bg: rgba(7, 9, 15, 0.82);
+        --display: 'Syne', 'Segoe UI', system-ui, sans-serif;
+        --body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+        color-scheme: dark;
+      }
+
+      :root[data-theme="light"] {
+        --bg: #f4efe3;
+        --panel: #fffaf0;
+        --panel-soft: #f8f1e2;
+        --text: #1b1a16;
+        --muted: #6b6252;
+        --signal: #0f7a6a;
+        --amber: #a9741a;
+        --line: rgba(27, 26, 22, 0.14);
+        --line-strong: rgba(27, 26, 22, 0.3);
+        --header-bg: rgba(244, 239, 227, 0.85);
+        color-scheme: light;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.65; }
+
+      body {
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 10% 4%, color-mix(in srgb, var(--signal) 9%, transparent) 0%, transparent 32%),
+          radial-gradient(circle at 90% 80%, color-mix(in srgb, var(--amber) 7%, transparent) 0%, transparent 30%),
+          var(--bg);
+      }
+
+      a { color: var(--signal); text-decoration: none; }
+      a:hover { color: var(--text); }
+
+      .skip-link {
+        position: absolute; left: -9999px; top: auto; width: 1px; height: 1px;
+        overflow: hidden; z-index: -9999;
+      }
+      .skip-link:focus {
+        left: 1rem; top: 1rem; width: auto; height: auto; z-index: 200;
+        padding: 0.6rem 1rem; background: var(--panel); border: 1px solid var(--signal);
+        color: var(--text);
+      }
+
+      .site-header {
+        position: sticky; top: 0;
+        background: var(--header-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--line);
+        z-index: 100;
+      }
+      .site-header__inner {
+        max-width: 1080px; margin: 0 auto;
+        padding: 0.9rem clamp(1rem, 4vw, 2rem);
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      }
+      .brand {
+        display: inline-flex; align-items: center; gap: 0.6rem;
+        font-family: var(--display); font-weight: 700; font-size: 1.05rem;
+        color: var(--text); letter-spacing: -0.01em;
+      }
+      .brand__mark { width: 26px; height: 26px; flex: none; color: var(--signal); }
+      .brand span span { color: var(--signal); }
+
+      .site-nav { display: none; gap: 1.6rem; align-items: center; }
+      .site-nav a { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+      .site-nav a:hover { color: var(--text); }
+
+      .site-header__actions { display: flex; align-items: center; gap: 0.4rem; }
+      .theme-toggle, .menu-toggle {
+        background: transparent; border: 1px solid transparent; color: var(--text);
+        cursor: pointer; padding: 0.45rem; border-radius: 10px;
+      }
+      .theme-toggle:hover, .menu-toggle:hover { border-color: var(--line); }
+      .theme-toggle__track {
+        position: relative; width: 42px; height: 24px; border-radius: 999px;
+        background: var(--panel-soft); border: 1px solid var(--line-strong);
+        display: inline-block;
+      }
+      .theme-toggle__icon {
+        position: absolute; top: 50%; width: 13px; height: 13px;
+        transform: translateY(-50%); fill: var(--muted);
+      }
+      .theme-toggle__moon { left: 6px; }
+      .theme-toggle__sun { right: 6px; }
+      .theme-toggle__thumb {
+        position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+        border-radius: 50%; background: var(--signal); transition: transform 0.25s ease;
+      }
+      :root[data-theme="light"] .theme-toggle__thumb { transform: translateX(18px); }
+      .menu-toggle span {
+        display: block; width: 20px; height: 2px; background: var(--text);
+        margin: 4px 0; border-radius: 2px;
+      }
+
+      main { max-width: 1080px; margin: 0 auto; padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 4rem; }
+
+      .back {
+        display: inline-flex; align-items: center; gap: 0.45rem;
+        color: var(--muted); font-size: 0.82rem; margin-bottom: 1.8rem;
+      }
+      .back:hover { color: var(--signal); }
+
+      .intro {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto;
+        gap: 1rem 2rem; align-items: start;
+        padding-bottom: 2rem; border-bottom: 1px solid var(--line);
+      }
+      .eyebrow {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--signal); margin-bottom: 0.9rem;
+      }
+      .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--signal); }
+      h1 {
+        font-family: var(--display); font-weight: 700;
+        font-size: clamp(2rem, 5.5vw, 3.4rem); line-height: 1.05;
+        letter-spacing: -0.03em; color: var(--text); margin-bottom: 0.9rem;
+      }
+      .summary { color: var(--muted); font-size: 1.05rem; max-width: 66ch; }
+      .status {
+        display: inline-block; white-space: nowrap;
+        padding: 0.35rem 0.8rem; border-radius: 999px;
+        background: color-mix(in srgb, var(--signal) 12%, transparent);
+        border: 1px solid var(--signal); color: var(--signal);
+        font-size: 0.7rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.08em;
+      }
+
+      figure.cover {
+        margin-top: 2rem; border: 1px solid var(--line);
+        background: var(--panel); overflow: hidden;
+      }
+      figure.cover img { width: 100%; height: auto; display: block; }
+      figcaption {
+        padding: 0.7rem 1rem; font-size: 0.8rem; color: var(--muted);
+        border-top: 1px solid var(--line); background: var(--panel-soft);
+      }
+      figcaption a { color: var(--signal); }
+
+      .content-grid {
+        display: grid; grid-template-columns: minmax(0, 1fr) 320px;
+        gap: clamp(1.5rem, 4vw, 3rem); align-items: start;
+        margin-top: 2.5rem;
+      }
+
+      section { margin-bottom: 2.2rem; }
+      h2 {
+        font-family: var(--display); font-weight: 600;
+        font-size: 1.2rem; letter-spacing: -0.01em; color: var(--text);
+        margin-bottom: 0.8rem;
+      }
+      .description { color: var(--muted); font-size: 0.98rem; line-height: 1.8; }
+      .description a { color: var(--signal); }
+
+      .categories { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+      .categories li {
+        font-size: 0.7rem; letter-spacing: 0.04em;
+        padding: 0.25rem 0.65rem; border-radius: 999px;
+        border: 1px solid var(--line-strong); color: var(--muted);
+      }
+      .audiences { color: var(--muted); font-size: 0.9rem; margin-top: 1rem; }
+      .audiences strong { color: var(--text); font-weight: 600; }
+
+      .program-list { list-style: none; margin-top: 0.4rem; }
+      .program-list li {
+        display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: baseline;
+        padding: 0.7rem 0; border-bottom: 1px solid var(--line);
+        color: var(--text); font-size: 0.94rem;
+      }
+      .program-list li:last-child { border-bottom: none; }
+      .program-list strong { color: var(--text); }
+      .program-list time { color: var(--amber); font-size: 0.85rem; }
+      .program-list span { color: var(--muted); font-size: 0.82rem; }
+
+      .related-links { list-style: none; margin-top: 0.4rem; display: grid; gap: 0.4rem; }
+      .related-links a { font-size: 0.92rem; }
+
+      .source {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        margin-top: 0.8rem; padding: 0.6rem 0.95rem;
+        border: 1px solid var(--line-strong); color: var(--signal);
+        font-size: 0.82rem; font-weight: 600;
+        transition: border-color 0.2s ease;
+      }
+      .source::after { content: "\2197"; }
+      .source:hover { border-color: var(--signal); color: var(--signal); }
+
+      aside {
+        position: sticky; top: 5rem;
+        padding: 1.5rem 1.4rem;
+        background: var(--panel); border: 1px solid var(--line);
+      }
+      aside h2 { margin-bottom: 1rem; }
+      .detail-section { margin-bottom: 1.4rem; }
+      .detail-section h3 {
+        font-size: 0.95rem; font-weight: 600; margin-bottom: 0.6rem; color: var(--text);
+      }
+
+      dl { color: var(--muted); font-size: 0.9rem; }
+      dt {
+        font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase;
+        color: var(--signal); margin-bottom: 0.2rem;
+      }
+      dd { margin-bottom: 0.9rem; color: var(--text); }
+      dd time { color: var(--text); }
+      .address { font-size: 0.85rem; color: var(--muted); margin-top: -0.5rem; }
+
+      .calendar {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        margin-top: 0.4rem; padding: 0.6rem 0.95rem;
+        border: 1px solid var(--amber); color: var(--amber);
+        font-size: 0.82rem; font-weight: 600;
+        transition: background 0.2s ease;
+      }
+      .calendar:hover { background: color-mix(in srgb, var(--amber) 12%, transparent); color: var(--amber); }
+
+      ul.admission-list { list-style: none; padding-left: 0; margin-top: 0.3rem; }
+      ul.admission-list li { margin-bottom: 0.35rem; color: var(--text); font-size: 0.88rem; }
+      ul.admission-list a { color: var(--signal); }
+
+      footer {
+        max-width: 1080px; margin: 2rem auto 0;
+        padding: 2rem clamp(1rem, 4vw, 2rem) 3rem;
+        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted); font-size: 0.78rem; letter-spacing: 0.05em;
+      }
+      footer a { color: var(--text); }
+      footer a:hover { color: var(--signal); }
+
+      @media (min-width: 900px) {
+        .site-nav { display: flex; }
+        .menu-toggle { display: none; }
+      }
+      @media (max-width: 899px) {
+        .site-nav {
+          position: absolute; top: 100%; left: 0; right: 0;
+          background: var(--header-bg); backdrop-filter: blur(14px);
+          flex-direction: column; align-items: stretch;
+          padding: 0.5rem 1rem 1rem; border-bottom: 1px solid var(--line);
+          display: none;
+        }
+        .site-nav--open { display: flex; }
+        .site-nav a { padding: 0.7rem 0; display: block; }
+      }
+      @media (max-width: 860px) {
+        .content-grid { grid-template-columns: 1fr; }
+        aside { position: static; }
+      }
+      @media (max-width: 620px) {
+        .intro { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .theme-toggle__thumb, .source, .calendar { transition: none; }
+      }
+    </style>
+    <script type="application/ld+json">{{ schema_json }}</script>
     <title>{{ event.title }} | Radar Cultural</title>
   </head>
   <body>
-    <div class="mesh-bg"></div>
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
       <div class="site-header__inner">
-        <a class="brand" href="/" aria-label="Radar Cultural, inicio"><span>Radar Cultural</span></a>
+        <a class="brand" href="/" aria-label="Radar Cultural, inicio">
+          <svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+            <circle cx="16" cy="16" r="8" stroke="currentColor" stroke-width="1.5" opacity=".7"/>
+            <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
+            <path d="M16 16 L16 2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M16 16 L27 23" stroke="currentColor" stroke-width="1.5" opacity=".6"/>
+          </svg>
+          <span>Radar <span>Cultural</span></span>
+        </a>
         <nav id="site-navigation" class="site-nav" aria-label="Principal">
           <a href="/agenda/">Agenda</a>
-          <a href="/#proyecto">Como funciona</a>
-          <a href="/#datos">Datos abiertos</a>
-          <a href="/#comunidad">Comunidad</a>
+          <a href="/harvester/">Harvester</a>
+          <a href="/api/v1/events/">API abierta</a>
+          <a href="http://127.0.0.1:5000/" target="_blank" rel="noopener">Sitios socios</a>
         </nav>
         <div class="site-header__actions">
           <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema">
@@ -348,38 +332,41 @@
               <span class="theme-toggle__thumb"></span>
             </span>
           </button>
-          <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Abrir menú"><span></span><span></span><span></span></button>
         </div>
       </div>
     </header>
+
     <main id="contenido">
       <article class="event">
-        <a class="back" href="/agenda/">&lt; Volver a la agenda</a>
+        <a class="back" href="/agenda/">&larr; Volver a la agenda</a>
         <div class="intro">
           <div>
-            <p class="eyebrow">En la agenda {{ organizer_name }}</p>
+            <p class="eyebrow">En la agenda · {{ organizer_name }}</p>
             <h1{% if event.language_code %} lang="{{ event.language_code }}"{% endif %}>{{ event.title }}</h1>
             <p class="summary"{% if event.language_code %} lang="{{ event.language_code }}"{% endif %}>{{ event.summary }}</p>
           </div>
           <span class="status">{{ event.get_event_status_display }}</span>
         </div>
+
         {% if image %}
           <figure class="cover">
             <img src="{{ image.contentUrl }}" alt="" loading="eager">
             <figcaption>Imagen: {{ image.creditText }} <a href="{{ image.acquireLicensePage }}" target="_blank" rel="noopener noreferrer">Fuente</a></figcaption>
           </figure>
         {% endif %}
+
         <div class="content-grid">
           <section aria-labelledby="about-title">
             <h2 id="about-title">Sobre el evento</h2>
             <div class="description"{% if event.language_code %} lang="{{ event.language_code }}"{% endif %}>{{ event.description|linebreaks }}</div>
             {% if event.categories.all %}
-              <ul class="categories" aria-label="Categorias">
+              <ul class="categories" aria-label="Categorías">
                 {% for category in event.categories.all %}<li>{{ category.name }}</li>{% endfor %}
               </ul>
             {% endif %}
             {% if event.audiences.all %}
-              <p class="audiences"><strong>Para quien:</strong> {% for audience in event.audiences.all %}{{ audience.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+              <p class="audiences"><strong>Para quién:</strong> {% for audience in event.audiences.all %}{{ audience.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
             {% endif %}
             {% if event.schedule_items.all %}
               <section class="detail-section" aria-labelledby="schedule-title">
@@ -397,16 +384,17 @@
             {% endif %}
             {% if event_links %}
               <section class="detail-section" aria-labelledby="links-title">
-                <h3 id="links-title">Mas informacion</h3>
+                <h3 id="links-title">Más información</h3>
                 <ul class="related-links">
-                  {% for link in event_links %}<li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></li>{% endfor %}
+                  {% for link in event_links %}<li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }} ↗</a></li>{% endfor %}
                 </ul>
               </section>
             {% endif %}
             <a class="source" href="{{ event.source_url }}" target="_blank" rel="noopener noreferrer">Consultar la fuente del evento</a>
           </section>
+
           <aside aria-labelledby="practical-title">
-            <h2 id="practical-title">Cuando y donde</h2>
+            <h2 id="practical-title">Cuándo y dónde</h2>
             <dl>
               <dt>Inicio</dt>
               <dd><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:'j F Y, H:i T' }}</time></dd>
@@ -423,7 +411,7 @@
                 <dd class="address">{% if event.place.address %}{{ event.place.address }}, {% endif %}{% if event.place.locality %}{{ event.place.locality }}, {% endif %}{% if event.place.region %}{{ event.place.region }}, {% endif %}{{ event.place.country_code }}</dd>
               {% endif %}
               {% if event.online_url %}
-                <dt>Acceso en linea</dt>
+                <dt>Acceso en línea</dt>
                 <dd><a href="{{ event.online_url }}" target="_blank" rel="noopener noreferrer">Ir al enlace del evento</a></dd>
               {% endif %}
               {% if event.admission_type == 'free' %}
@@ -435,7 +423,7 @@
                   <ul class="admission-list">
                     {% for option in admission_options %}
                       <li>
-                        {% if option.url %}<a href="{{ option.url }}" target="_blank" rel="noopener noreferrer">{% endif %}{{ option.name }} {{ option.price }} {{ option.price_currency }}{% if option.url %}</a>{% endif %}
+                        {% if option.url %}<a href="{{ option.url }}" target="_blank" rel="noopener noreferrer">{% endif %}{{ option.name }} · {{ option.price }} {{ option.price_currency }}{% if option.url %}</a>{% endif %}
                       </li>
                     {% empty %}
                       <li>Consulta las opciones en la fuente.</li>
@@ -444,18 +432,18 @@
                 </dd>
               {% endif %}
             </dl>
-            <a class="calendar" href="{% url 'event-calendar' slug=event.slug %}">Anadir al calendario</a>
+            <a class="calendar" href="{% url 'event-calendar' slug=event.slug %}">Añadir al calendario</a>
           </aside>
         </div>
       </article>
     </main>
-    <footer><a href="/">Radar Cultural</a><span>La cultura sucede. Que nadie se la pierda.</span></footer>
+
+    <footer>
+      <a href="/">Radar Cultural</a>
+      <span>La cultura sucede. Que nadie se la pierda.</span>
+    </footer>
+
     <script>
-      const bg = document.querySelector('.mesh-bg');
-      window.addEventListener('scroll', () => {
-        const offset = window.pageYOffset * 0.4;
-        bg.style.transform = 'translateY(' + offset + 'px)';
-      });
       const themeToggle = document.getElementById('theme-toggle');
       const menuToggle = document.getElementById('menu-toggle');
       const navigation = document.getElementById('site-navigation');
@@ -463,7 +451,6 @@
         const target = document.documentElement.dataset.theme === 'dark' ? 'claro' : 'oscuro';
         themeToggle.setAttribute('aria-label', 'Cambiar a modo ' + target);
         themeToggle.setAttribute('title', 'Cambiar a modo ' + target);
-        themeToggle.classList.toggle('is-light', document.documentElement.dataset.theme === 'light');
       };
       updateThemeToggleLabel();
       themeToggle.addEventListener('click', () => {
@@ -475,13 +462,13 @@
       menuToggle.addEventListener('click', () => {
         const open = menuToggle.getAttribute('aria-expanded') !== 'true';
         menuToggle.setAttribute('aria-expanded', String(open));
-        menuToggle.setAttribute('aria-label', open ? 'Cerrar menu' : 'Abrir menu');
+        menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
         navigation.classList.toggle('site-nav--open', open);
       });
       navigation.addEventListener('click', (event) => {
         if (event.target.closest('a')) {
           menuToggle.setAttribute('aria-expanded', 'false');
-          menuToggle.setAttribute('aria-label', 'Abrir menu');
+          menuToggle.setAttribute('aria-label', 'Abrir menú');
           navigation.classList.remove('site-nav--open');
         }
       });
