@@ -65,6 +65,8 @@ Niveles según RFC 2119: **MUST** (obligatoria), **SHOULD** (recomendada), **MAY
 | `schema:offers` | **SHOULD** | 0..n | `Offer` | `price` numérico (`"0"` o `"180.00"`) y `priceCurrency` (`"MXN"`) |
 | `schema:eventStatus` | **SHOULD** | 0..1 | `EventStatusType` | Por defecto `https://schema.org/EventScheduled` |
 | `schema:eventAttendanceMode` | **SHOULD** | 0..1 | `EventAttendanceModeEnumeration` | `OfflineEventAttendanceMode`, `OnlineEventAttendanceMode` o `MixedEventAttendanceMode` |
+
+> **Nota:** la recolección de `eventStatus`, `eventAttendanceMode` y `VirtualLocation` está propuesta y aún no implementada.
 | `schema:performer` | **MAY** | 0..n | `PerformingGroup` / `MusicGroup` / `Person` | Puede enlazar `parentOrganization` hacia institución con QID (ej. BUAP `Q495032`) |
 | `schema:workPerformed` | **MAY** | 0..1 | `CreativeWork` | Para obras teatrales/musicales; incluir `sameAs` (ej. *Hamlet* `Q41567`) y `author` |
 | `schema:subEvent` / `schema:superEvent` | **MAY** | 0..n / 0..1 | `Event` | Modela la jerarquía Festival ↔ actividades hijas |

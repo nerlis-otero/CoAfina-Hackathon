@@ -60,11 +60,33 @@ def _term_to_sparql_json(term):
     return {'type': 'literal', 'value': str(term)}
 
 
+_PALABRAS_BLOQUEADAS = ('SERVICE', 'FROM', 'FROM NAMED')
+
+
+def _validar_consulta(query_text):
+    """Bloquea palabras clave que abren conexiones externas o substituyen el grafo.
+
+    SERVICE permite que el servidor visite URIs arbitrarias (SSRF).
+    FROM / FROM NAMED permiten substituir el grafo interno por un grafo remoto.
+    """
+    normalizada = ' '.join(query_text.upper().split())
+    for palabra in _PALABRAS_BLOQUEADAS:
+        # Busca la palabra como token separado (espacio o inicio de cadena)
+        if f' {palabra} ' in f' {normalizada} ':
+            raise ValueError(
+                f'La palabra clave «{palabra}» no está permitida en esta demo '
+                f'porque abre conexiones hacia servidores externos. '
+                f'Usa solo SELECT, ASK, CONSTRUCT y DESCRIBE sobre el grafo local.'
+            )
+
+
 def execute_sparql_query(graph, query_text):
     """Ejecuta una consulta SPARQL de solo lectura (SELECT, ASK, CONSTRUCT, DESCRIBE)."""
     cleaned = (query_text or '').strip()
     if not cleaned:
         raise ValueError('La consulta SPARQL no puede estar vacía.')
+
+    _validar_consulta(cleaned)
 
     result = graph.query(cleaned)
     query_type = result.type
