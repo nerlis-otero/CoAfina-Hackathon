@@ -114,6 +114,8 @@ class SparqlEndpointTests(TestCase):
             'SELECT * FROM NAMED <http://evil.example/graph> WHERE { ?s ?p ?o }',
             # Mayúsculas mezcladas
             'SELECT * WHERE { sErViCe <http://evil.example/> { ?s ?p ?o } }',
+            # Escape Unicode para evadir el filtro de texto
+            'SELECT * WHERE { \\u0053ERVICE <http://evil.example/> { ?s ?p ?o } }',
         ]
         for consulta in casos_bloqueados:
             with self.subTest(consulta=consulta[:60]):

@@ -77,6 +77,12 @@ def _validar_consulta(query_text):
     SERVICE y FROM/FROM NAMED aunque estén pegados a llaves ({SERVICE) o URIs
     (SERVICE<http://...>), sin importar mayúsculas/minúsculas.
     """
+    if '\\u' in query_text.lower():
+        raise ValueError(
+            'No se permiten secuencias de escape Unicode (\\uXXXX) en las consultas. '
+            'Escribe los términos directamente en UTF-8.'
+        )
+
     match = _PATRON_BLOQUEADO.search(query_text)
     if match:
         palabra = match.group(0).upper()
