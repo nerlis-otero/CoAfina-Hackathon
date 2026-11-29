@@ -3,297 +3,340 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#000044" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Agenda publica de eventos culturales de Radar Cultural">
+    <meta name="theme-color" content="#07090f" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f4efe3" media="(prefers-color-scheme: light)">
+    <meta name="description" content="Agenda pública de eventos culturales de Radar Cultural">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Radar Cultural">
     <meta property="og:title" content="Agenda de Eventos | Radar Cultural">
     <meta property="og:description" content="Descubre eventos culturales publicados por sitios socios en formatos abiertos.">
     <link rel="canonical" href="{{ request.build_absolute_uri }}">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('radar-theme');
+          document.documentElement.dataset.theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        } catch (_) {
+          document.documentElement.dataset.theme =
+            matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+      })();
+    </script>
     <style>
       :root {
-        --magenta: #FF0090;
-        --rosa: #FF80C0;
-        --lila: #C080FF;
-        --azul-real: #0033CC;
-        --azul-marino: #000044;
-        --texto: #FFFFFF;
-        --muted: #C9C9C9;
-        --radius: 24px;
+        --bg: #07090f;
+        --panel: #0d1220;
+        --panel-soft: #111827;
+        --text: #ece4d3;
+        --muted: #8b94a3;
+        --signal: #5fe0c8;
+        --amber: #f0b24a;
+        --line: rgba(236, 228, 211, 0.14);
+        --line-strong: rgba(236, 228, 211, 0.28);
+        --header-bg: rgba(7, 9, 15, 0.82);
+        --shadow: 0 30px 60px -40px rgba(0, 0, 0, 0.9);
+        --display: 'Syne', 'Segoe UI', system-ui, sans-serif;
+        --body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+        color-scheme: dark;
+      }
+
+      :root[data-theme="light"] {
+        --bg: #f4efe3;
+        --panel: #fffaf0;
+        --panel-soft: #f8f1e2;
+        --text: #1b1a16;
+        --muted: #6b6252;
+        --signal: #0f7a6a;
+        --amber: #a9741a;
+        --line: rgba(27, 26, 22, 0.14);
+        --line-strong: rgba(27, 26, 22, 0.3);
+        --header-bg: rgba(244, 239, 227, 0.85);
+        --shadow: 0 30px 60px -45px rgba(60, 48, 30, 0.35);
+        color-scheme: light;
       }
 
       * { box-sizing: border-box; margin: 0; padding: 0; }
 
-      html { background: var(--azul-marino); color: var(--texto); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.6; }
+      html { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.6; }
 
       body {
         min-height: 100vh;
         background:
-          radial-gradient(circle at 15% 20%, rgba(255, 128, 192, 0.06) 0%, transparent 45%),
-          radial-gradient(circle at 80% 75%, rgba(192, 128, 255, 0.05) 0%, transparent 45%),
-          var(--azul-marino);
-        background-attachment: fixed;
+          radial-gradient(circle at 12% 6%, color-mix(in srgb, var(--signal) 10%, transparent) 0%, transparent 34%),
+          radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--amber) 8%, transparent) 0%, transparent 32%),
+          var(--bg);
       }
 
-      .mesh-bg {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        z-index: -1;
-        background:
-          radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
-          radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
-          radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
-          radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
-          var(--azul-marino);
-        background-size: 200% 200%;
-        animation: mesh-move 12s ease-in-out infinite;
-        will-change: transform;
-      }
-
-      @keyframes mesh-move {
-        0% { background-position: 0% 0%; }
-        50% { background-position: 100% 100%; }
-        100% { background-position: 0% 0%; }
-      }
-
-      .blob {
-        position: fixed;
-        border-radius: 50%;
-        filter: blur(60px);
-        opacity: 0.35;
-        z-index: -1;
-        will-change: transform;
-      }
-      .blob-1 {
-        width: 400px; height: 400px;
-        background: var(--magenta);
-        top: -100px; left: -100px;
-        animation: float-blob 10s ease-in-out infinite alternate;
-      }
-      .blob-2 {
-        width: 300px; height: 300px;
-        background: var(--lila);
-        bottom: -50px; right: -50px;
-        animation: float-blob 14s ease-in-out infinite alternate-reverse;
-      }
-      .blob-3 {
-        width: 250px; height: 250px;
-        background: var(--rosa);
-        top: 40%; left: 60%;
-        animation: float-blob 12s ease-in-out infinite alternate;
-      }
-
-      @keyframes float-blob {
-        0% { transform: translate(0, 0) scale(1); }
-        100% { transform: translate(40px, -60px) scale(1.15); }
-      }
-
-      a { color: var(--magenta); text-decoration: none; }
-      a:hover { opacity: 0.9; }
+      a { color: var(--signal); text-decoration: none; }
+      a:hover { color: var(--text); }
 
       .skip-link {
         position: absolute; left: -9999px; top: auto; width: 1px; height: 1px;
         overflow: hidden; z-index: -9999;
       }
+      .skip-link:focus {
+        left: 1rem; top: 1rem; width: auto; height: auto; z-index: 200;
+        padding: 0.6rem 1rem; background: var(--panel); border: 1px solid var(--signal);
+        color: var(--text);
+      }
 
       .site-header {
         position: sticky; top: 0;
-        background: rgba(5, 5, 7, 0.8);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--magenta);
+        background: var(--header-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--line);
         z-index: 100;
       }
-
       .site-header__inner {
-        max-width: 960px;
+        max-width: 1080px;
         margin: 0 auto;
-        padding: 1rem;
-        display: flex; align-items: center; justify-content: space-between;
+        padding: 0.9rem clamp(1rem, 4vw, 2rem);
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
       }
 
       .brand {
-        font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none;
-        background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        display: inline-flex; align-items: center; gap: 0.6rem;
+        font-family: var(--display); font-weight: 700; font-size: 1.05rem;
+        color: var(--text); letter-spacing: -0.01em;
       }
+      .brand__mark { width: 26px; height: 26px; flex: none; color: var(--signal); }
+      .brand span span { color: var(--signal); }
 
-      .site-nav { display: none; gap: 1.5rem; align-items: center; }
-      .site-nav a { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
-      .site-nav a:hover { color: var(--magenta); }
+      .site-nav { display: none; gap: 1.6rem; align-items: center; }
+      .site-nav a { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+      .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--text); }
 
-      .site-header__actions { display: flex; align-items: center; gap: 0.5rem; }
+      .site-header__actions { display: flex; align-items: center; gap: 0.4rem; }
 
       .theme-toggle, .menu-toggle {
-        background: transparent; border: none; color: var(--texto); cursor: pointer;
-        padding: 0.5rem; border-radius: var(--radius);
+        background: transparent; border: 1px solid transparent; color: var(--text);
+        cursor: pointer; padding: 0.45rem; border-radius: 10px;
       }
-      .theme-toggle:hover, .menu-toggle:hover { background: rgba(255,255,255,0.05); }
+      .theme-toggle:hover, .menu-toggle:hover { border-color: var(--line); }
 
-      .theme-toggle__track { position: relative; width: 44px; height: 24px; border-radius: var(--radius); background: rgba(255,255,255,0.08); border: 1px solid var(--magenta); display: inline-block; }
-      .theme-toggle__icon { position: absolute; top: 50%; left: 4px; width: 16px; height: 16px; transform: translateY(-50%); fill: var(--muted); transition: all 0.3s; }
-      .theme-toggle__thumb { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: var(--radius); background: #fff; transition: all 0.3s; }
-
-      .menu-toggle span { display: block; width: 22px; height: 2px; background: var(--texto); margin: 4px 0; border-radius: var(--radius); }
-
-      main { max-width: 960px; margin: 0 auto; padding: 3rem 1rem 4rem; }
-
-      .hero { text-align: center; margin-bottom: 3rem; }
-
-      .hero h1 {
-        font-size: clamp(2rem, 5vw, 3rem);
-        font-weight: 800;
-        margin-bottom: 0.75rem;
-        letter-spacing: -0.02em;
-        color: #fff;
-      }
-
-      .hero p { color: var(--muted); font-size: 1.1rem; max-width: 640px; margin: 0 auto; }
-
-      .events-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 1.5rem;
-      }
-
-      .event-card {
-        position: relative;
-        padding: 1.75rem 1.5rem;
-        border-radius: var(--radius);
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid transparent;
-        background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
-          linear-gradient(135deg, var(--magenta), var(--lila));
-        background-origin: border-box;
-        background-clip: padding-box, border-box;
-        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
-        overflow: hidden;
-        animation: fade-in-up 0.5s ease-out both;
-      }
-
-      .event-card::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(135deg, rgba(255, 0, 144, 0.05), rgba(192, 128, 255, 0.05));
-        opacity: 0;
-        transition: opacity 0.4s ease;
-        border-radius: var(--radius);
-        pointer-events: none;
-      }
-
-      .event-card:hover {
-        transform: translateY(-8px) scale(1.02);
-        border-color: var(--magenta);
-        box-shadow: 0 30px 60px -15px rgba(255, 0, 144, 0.35);
-      }
-
-      .event-card:hover::before { opacity: 1; }
-
-      .event-card header { margin-bottom: 0.75rem; }
-      .event-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; color: #fff; }
-      .event-card time {
-        display: inline-flex; align-items: center; gap: 0.4rem;
-        color: var(--magenta);
-        font-weight: 600;
-        font-size: 0.9rem;
-      }
-      .event-card p {
-        color: var(--muted);
-        font-size: 0.95rem;
-        margin: 0.5rem 0;
-        line-height: 1.6;
-      }
-      .event-card strong { color: #fff; }
-
-      .event-card footer {
-        margin-top: 1.25rem;
-        padding-top: 1rem;
-        border-top: 1px solid rgba(255, 128, 192, 0.15);
-      }
-
-      .btn-event {
+      .theme-toggle__track {
+        position: relative; width: 42px; height: 24px; border-radius: 999px;
+        background: var(--panel-soft); border: 1px solid var(--line-strong);
         display: inline-block;
-        width: 100%;
-        padding: 0.75rem 1rem;
-        border-radius: var(--radius);
-        background: linear-gradient(135deg, var(--magenta) 0%, var(--rosa) 100%);
-        border: none;
-        color: var(--azul-marino);
-        font-weight: 700;
-        text-align: center;
-        text-decoration: none;
-        font-size: 0.9rem;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        box-shadow: 0 10px 25px -5px rgba(255, 0, 144, 0.3);
       }
-      .btn-event:hover {
-        transform: scale(1.05);
-        box-shadow: 0 20px 40px -10px rgba(255, 0, 144, 0.5);
-        filter: brightness(1.1);
+      .theme-toggle__icon {
+        position: absolute; top: 50%; width: 13px; height: 13px;
+        transform: translateY(-50%); fill: var(--muted);
       }
+      .theme-toggle__moon { left: 6px; }
+      .theme-toggle__sun { right: 6px; }
+      .theme-toggle__thumb {
+        position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+        border-radius: 50%; background: var(--signal);
+        transition: transform 0.25s ease;
+      }
+      :root[data-theme="light"] .theme-toggle__thumb { transform: translateX(18px); }
+
+      .menu-toggle span {
+        display: block; width: 20px; height: 2px; background: var(--text);
+        margin: 4px 0; border-radius: 2px;
+      }
+
+      main { max-width: 1080px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2rem) 4rem; }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 1.5rem 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .hero__eyebrow {
+        font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase;
+        color: var(--signal); margin-bottom: 0.9rem;
+      }
+      .hero h1 {
+        font-family: var(--display); font-weight: 700;
+        font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.02;
+        letter-spacing: -0.03em; color: var(--text);
+      }
+      .hero h1 em { font-style: normal; color: var(--signal); }
+      .hero p {
+        color: var(--muted); font-size: 1.02rem; max-width: 54ch;
+        margin-top: 1rem;
+      }
+      .hero__count {
+        text-align: right;
+        padding-left: 1.5rem;
+        border-left: 1px solid var(--line);
+      }
+      .hero__count strong {
+        display: block; font-family: var(--display); font-weight: 700;
+        font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1; color: var(--amber);
+      }
+      .hero__count span {
+        display: block; margin-top: 0.35rem; font-size: 0.66rem;
+        letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted);
+      }
+
+      .agenda { list-style: none; margin-top: 1.5rem; }
+
+      .agenda-item {
+        position: relative;
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr) auto;
+        gap: 1.2rem 1.6rem;
+        align-items: start;
+        padding: 1.6rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .agenda-item::before {
+        content: "";
+        position: absolute; left: 0; top: 1.6rem; bottom: 1.6rem;
+        width: 2px; background: var(--signal);
+        transform: scaleY(0); transform-origin: top;
+        transition: transform 0.25s ease;
+      }
+      .agenda-item:hover::before { transform: scaleY(1); }
+
+      .agenda-date {
+        display: flex; flex-direction: column; align-items: flex-start;
+        padding-left: 0.9rem;
+      }
+      .agenda-date__day {
+        font-family: var(--display); font-weight: 700;
+        font-size: 2.3rem; line-height: 1; color: var(--text);
+      }
+      .agenda-date__month {
+        font-size: 0.64rem; letter-spacing: 0.24em; text-transform: uppercase;
+        color: var(--signal); margin-top: 0.25rem;
+      }
+      .agenda-date__year { font-size: 0.66rem; color: var(--muted); letter-spacing: 0.1em; }
+
+      .agenda-body h2 {
+        font-family: var(--display); font-weight: 600;
+        font-size: clamp(1.15rem, 2.6vw, 1.5rem); line-height: 1.2;
+        letter-spacing: -0.01em; margin-bottom: 0.35rem;
+      }
+      .agenda-body h2 a { color: var(--text); }
+      .agenda-body h2 a:hover { color: var(--signal); }
+
+      .agenda-time {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        font-size: 0.8rem; color: var(--amber); margin-bottom: 0.6rem;
+      }
+      .agenda-time::before {
+        content: ""; width: 6px; height: 6px; border: 1px solid var(--amber);
+        transform: rotate(45deg);
+      }
+      .agenda-summary { color: var(--muted); font-size: 0.94rem; max-width: 64ch; margin-bottom: 0.7rem; }
+      .agenda-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+      .agenda-place { font-size: 0.84rem; color: var(--text); }
+      .agenda-place strong { font-weight: 600; }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; }
+      .chip {
+        font-size: 0.68rem; letter-spacing: 0.04em;
+        padding: 0.2rem 0.6rem; border-radius: 999px;
+        border: 1px solid var(--line-strong); color: var(--muted);
+      }
+
+      .agenda-action { align-self: center; }
+      .agenda-link {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em;
+        color: var(--signal); border: 1px solid var(--line-strong);
+        padding: 0.5rem 0.8rem; white-space: nowrap;
+        transition: border-color 0.2s ease, color 0.2s ease;
+      }
+      .agenda-link::after { content: "\2192"; }
+      .agenda-link:hover { border-color: var(--signal); color: var(--signal); }
 
       .empty-state {
+        margin-top: 1.5rem;
+        padding: clamp(2.5rem, 7vw, 5rem) 1rem;
         text-align: center;
-        padding: 4rem 1rem;
+        border: 1px dashed var(--line-strong);
+        background: var(--panel);
       }
-      .empty-state h2 { color: #fff; margin-bottom: 0.5rem; }
-      .empty-state p { color: var(--muted); }
-
-      .categories-pill {
-        display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;
+      .empty-state h2 {
+        font-family: var(--display); font-weight: 600;
+        font-size: clamp(1.4rem, 3.5vw, 2rem); margin-bottom: 0.5rem;
       }
-      .category-pill {
-        padding: 0.3rem 0.75rem;
-        border-radius: var(--radius);
-        background: rgba(192, 128, 255, 0.10);
-        border: 1px solid rgba(192, 128, 255, 0.2);
-        color: var(--lila);
-        font-size: 0.8rem;
-        font-weight: 600;
-      }
+      .empty-state p { color: var(--muted); max-width: 52ch; margin: 0 auto; }
 
       footer {
-        margin-top: 4rem;
-        padding: 2rem 1rem;
-        text-align: center;
-        color: var(--muted);
-        font-size: 0.85rem;
-        border-top: 1px solid var(--magenta);
+        max-width: 1080px;
+        margin: 3rem auto 0;
+        padding: 2rem clamp(1rem, 4vw, 2rem) 3rem;
+        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted); font-size: 0.78rem; letter-spacing: 0.05em;
+      }
+      footer a { color: var(--text); }
+      footer a:hover { color: var(--signal); }
+
+      @media (min-width: 900px) {
+        .site-nav { display: flex; }
+        .menu-toggle { display: none; }
       }
 
-      @media (max-width: 768px) {
-        .site-nav { position: absolute; top: 100%; left: 0; right: 0; background: rgba(5,5,7,0.95); flex-direction: column; padding: 1rem; border-bottom: 1px solid var(--magenta); }
+      @media (max-width: 899px) {
+        .site-nav {
+          position: absolute; top: 100%; left: 0; right: 0;
+          background: var(--header-bg);
+          backdrop-filter: blur(14px);
+          flex-direction: column; align-items: stretch;
+          padding: 0.5rem 1rem 1rem;
+          border-bottom: 1px solid var(--line);
+          display: none;
+        }
         .site-nav--open { display: flex; }
-        .site-nav a { padding: 0.75rem 0; display: block; }
-        .events-grid { grid-template-columns: 1fr; }
+        .site-nav a { padding: 0.7rem 0; display: block; }
       }
 
-      script { display: none; }
+      @media (max-width: 720px) {
+        .hero { grid-template-columns: 1fr; align-items: start; }
+        .hero__count {
+          text-align: left; padding-left: 0; padding-top: 1rem;
+          border-left: none; border-top: 1px solid var(--line);
+        }
+        .hero__count strong { display: inline; font-size: 1.6rem; }
+        .hero__count span { display: inline; margin-left: 0.5rem; }
+        .agenda-item { grid-template-columns: 64px minmax(0, 1fr); }
+        .agenda-action { grid-column: 2; }
+        .agenda-date__day { font-size: 1.7rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .agenda-item::before, .theme-toggle__thumb, .agenda-link { transition: none; }
+      }
     </style>
     <title>Agenda de Eventos | Radar Cultural</title>
   </head>
   <body>
-    <div class="mesh-bg"></div>
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
       <div class="site-header__inner">
-        <a class="brand" href="/" aria-label="Radar Cultural, inicio"><span>Radar Cultural</span></a>
+        <a class="brand" href="/" aria-label="Radar Cultural, inicio">
+          <svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+            <circle cx="16" cy="16" r="8" stroke="currentColor" stroke-width="1.5" opacity=".7"/>
+            <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
+            <path d="M16 16 L16 2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M16 16 L27 23" stroke="currentColor" stroke-width="1.5" opacity=".6"/>
+          </svg>
+          <span>Radar <span>Cultural</span></span>
+        </a>
         <nav id="site-navigation" class="site-nav" aria-label="Principal">
-          <a href="/agenda/">Agenda</a>
+          <a href="/agenda/" aria-current="page">Agenda</a>
           <a href="/harvester/">Harvester</a>
-          <a href="/api/v1/events/">API Abierta</a>
+          <a href="/api/v1/events/">API abierta</a>
           <a href="/sparql/">SPARQL</a>
-          <a href="http://127.0.0.1:5000/" target="_blank">Sitios Socios</a>
+          <a href="http://127.0.0.1:5000/" target="_blank" rel="noopener">Sitios socios</a>
         </nav>
         <div class="site-header__actions">
           <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema">
@@ -303,53 +346,68 @@
               <span class="theme-toggle__thumb"></span>
             </span>
           </button>
-          <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Abrir menú"><span></span><span></span><span></span></button>
         </div>
       </div>
     </header>
+
     <main id="contenido">
       <div class="hero">
-        <h1>Agenda de Eventos Culturales</h1>
-        <p>Eventos publicados por sitios socios en formatos abiertos, enlazados con Schema.org y Wikidata.</p>
+        <div>
+          <p class="hero__eyebrow">Agenda pública</p>
+          <h1>La cultura sucede.<br>Que nadie se la <em>pierda</em>.</h1>
+          <p>Eventos publicados por los sitios socios en formatos abiertos, enlazados con Schema.org y Wikidata.</p>
+        </div>
+        <div class="hero__count">
+          <strong>{{ events|length }}</strong>
+          <span>eventos en la red</span>
+        </div>
       </div>
 
       {% if events %}
-        <div class="events-grid">
+        <ul class="agenda">
           {% for event in events %}
-            <article class="event-card">
-              <header>
-                <h3>{{ event.title }}</h3>
-              </header>
-              <time>{{ event.starts_at|date:"d M Y, H:i" }} {{ event.time_zone|default:'UTC' }}</time>
-              <p>{{ event.summary }}</p>
-              {% if event.place %}
-                <p>Lugar: <strong>{{ event.place.name }}</strong>{% if event.place.locality %}, {{ event.place.locality }}{% endif %}{% if event.place.region %}, {{ event.place.region }}{% endif %}</p>
-              {% endif %}
-              {% if event.categories.all %}
-                <div class="categories-pill">
-                  {% for category in event.categories.all %}<span class="category-pill">{{ category.name }}</span>{% endfor %}
+            <li class="agenda-item">
+              <div class="agenda-date" aria-hidden="true">
+                <span class="agenda-date__day">{{ event.starts_at|date:"d" }}</span>
+                <span class="agenda-date__month">{{ event.starts_at|date:"M" }}</span>
+                <span class="agenda-date__year">{{ event.starts_at|date:"Y" }}</span>
+              </div>
+              <div class="agenda-body">
+                <h2><a href="{% url 'public-event-page' slug=event.slug %}">{{ event.title }}</a></h2>
+                <time class="agenda-time" datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j \d\e F, H:i" }} · {{ event.time_zone|default:'UTC' }}</time>
+                {% if event.summary %}<p class="agenda-summary">{{ event.summary }}</p>{% endif %}
+                <div class="agenda-meta">
+                  {% if event.place %}
+                    <span class="agenda-place">Lugar: <strong>{{ event.place.name }}</strong>{% if event.place.locality %}, {{ event.place.locality }}{% endif %}</span>
+                  {% endif %}
+                  {% if event.categories.all %}
+                    <ul class="chips" aria-label="Categorías">
+                      {% for category in event.categories.all %}<li class="chip">{{ category.name }}</li>{% endfor %}
+                    </ul>
+                  {% endif %}
                 </div>
-              {% endif %}
-              <footer>
-                <a href="{% url 'public-event-page' slug=event.slug %}" class="btn-event">Ver ficha completa</a>
-              </footer>
-            </article>
+              </div>
+              <div class="agenda-action">
+                <a href="{% url 'public-event-page' slug=event.slug %}" class="agenda-link">Ver ficha</a>
+              </div>
+            </li>
           {% endfor %}
-        </div>
+        </ul>
       {% else %}
         <div class="empty-state">
-          <h2>No hay eventos publicados aun</h2>
-          <p>Ejecuta la cosecha del Harvester o publica un evento desde el widget para verlos aqui.</p>
+          <h2>Aún no hay eventos publicados</h2>
+          <p>Ejecuta la cosecha del Harvester o publica un evento desde el widget del museo para verlo aquí.</p>
         </div>
       {% endif %}
     </main>
-    <footer><a href="/">Radar Cultural</a><span>La cultura sucede. Que nadie se la pierda.</span></footer>
+
+    <footer>
+      <a href="/">Radar Cultural</a>
+      <span>La cultura sucede. Que nadie se la pierda.</span>
+    </footer>
+
     <script>
-      const bg = document.querySelector('.mesh-bg');
-      window.addEventListener('scroll', () => {
-        const offset = window.pageYOffset * 0.4;
-        bg.style.transform = 'translateY(' + offset + 'px)';
-      });
       const themeToggle = document.getElementById('theme-toggle');
       const menuToggle = document.getElementById('menu-toggle');
       const navigation = document.getElementById('site-navigation');
@@ -357,7 +415,6 @@
         const target = document.documentElement.dataset.theme === 'dark' ? 'claro' : 'oscuro';
         themeToggle.setAttribute('aria-label', 'Cambiar a modo ' + target);
         themeToggle.setAttribute('title', 'Cambiar a modo ' + target);
-        themeToggle.classList.toggle('is-light', document.documentElement.dataset.theme === 'light');
       };
       updateThemeToggleLabel();
       themeToggle.addEventListener('click', () => {
@@ -369,13 +426,13 @@
       menuToggle.addEventListener('click', () => {
         const open = menuToggle.getAttribute('aria-expanded') !== 'true';
         menuToggle.setAttribute('aria-expanded', String(open));
-        menuToggle.setAttribute('aria-label', open ? 'Cerrar menu' : 'Abrir menu');
+        menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
         navigation.classList.toggle('site-nav--open', open);
       });
       navigation.addEventListener('click', (event) => {
         if (event.target.closest('a')) {
           menuToggle.setAttribute('aria-expanded', 'false');
-          menuToggle.setAttribute('aria-label', 'Abrir menu');
+          menuToggle.setAttribute('aria-label', 'Abrir menú');
           navigation.classList.remove('site-nav--open');
         }
       });

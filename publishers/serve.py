@@ -10,6 +10,9 @@ import os
 import sys
 from pathlib import Path
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 5000
 
@@ -45,7 +48,7 @@ class MultiPartnerHandler(http.server.SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     host = os.environ.get('PUBLISHERS_HOST', '127.0.0.1')
     server_address = (host, PORT)
-    httpd = http.server.HTTPServer(server_address, MultiPartnerHandler)
+    httpd = http.server.ThreadingHTTPServer(server_address, MultiPartnerHandler)
     print(f"===========================================================")
     print(f"🎭 Red de Sitios Socios Simulados ACTIVA:")
     print(f"   - Portal general:    http://127.0.0.1:{PORT}/")

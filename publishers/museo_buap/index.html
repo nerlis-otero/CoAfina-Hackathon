@@ -3,17 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Museo Universitario Casa de los Munecos | Exposiciones</title>
+  <title>Museo Universitario Casa de los Muñecos | Exposiciones</title>
+  <meta name="description" content="Museo Universitario Casa de los Muñecos, BUAP. Exposición de arte virreinal y novohispano en Puebla.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --magenta: #FF0090;
-      --rosa: #FF80C0;
-      --lila: #C080FF;
-      --azul-real: #0033CC;
-      --azul-marino: #000044;
-      --texto: #FFFFFF;
-      --muted: #C9C9C9;
-      --radius: 24px;
+      --paper: #f3eadb;
+      --paper-light: #f8f2e7;
+      --paper-deep: #e7d8c1;
+      --ink: #241a12;
+      --ink-soft: #4a3a2c;
+      --cobalt: #1e3a5f;
+      --cobalt-deep: #152a45;
+      --terracotta: #a64b2a;
+      --gold: #b08a3e;
+      --muted: #6e5f4e;
+      --line: rgba(36, 26, 18, 0.16);
+      --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+      --body: 'Newsreader', Georgia, 'Times New Roman', serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,271 +31,356 @@
 
     body {
       min-height: 100vh;
-      margin: 0;
-      color: var(--texto);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
-      background-color: var(--azul-marino);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 1.02rem;
+      line-height: 1.7;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(176, 138, 62, 0.10) 0%, transparent 34%),
+        radial-gradient(circle at 92% 12%, rgba(30, 58, 95, 0.08) 0%, transparent 30%),
+        var(--paper);
       overflow-x: hidden;
     }
 
-    .mesh-bg {
+    body::before {
+      content: "";
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: -1;
-      background:
-        radial-gradient(circle at 20% 30%, rgba(255, 0, 144, 0.35) 0%, transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(192, 128, 255, 0.30) 0%, transparent 40%),
-        radial-gradient(circle at 40% 80%, rgba(0, 51, 204, 0.25) 0%, transparent 40%),
-        radial-gradient(circle at 70% 20%, rgba(255, 128, 192, 0.25) 0%, transparent 35%),
-        var(--azul-marino);
-      background-size: 200% 200%;
-      animation: mesh-move 12s ease-in-out infinite;
-      will-change: transform;
-    }
-
-    @keyframes mesh-move {
-      0% { background-position: 0% 0%; }
-      50% { background-position: 100% 100%; }
-      100% { background-position: 0% 0%; }
-    }
-
-    .blob {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(60px);
-      opacity: 0.35;
-      z-index: -1;
-      will-change: transform;
-    }
-    .blob-1 {
-      width: 400px; height: 400px;
-      background: var(--magenta);
-      top: -100px; left: -100px;
-      animation: float-blob 10s ease-in-out infinite alternate;
-    }
-    .blob-2 {
-      width: 300px; height: 300px;
-      background: var(--lila);
-      bottom: -50px; right: -50px;
-      animation: float-blob 14s ease-in-out infinite alternate-reverse;
-    }
-    .blob-3 {
-      width: 250px; height: 250px;
-      background: var(--rosa);
-      top: 40%; left: 60%;
-      animation: float-blob 12s ease-in-out infinite alternate;
-    }
-
-    @keyframes float-blob {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(40px, -60px) scale(1.15); }
-    }
-
-    a { color: var(--magenta); text-decoration: none; }
-    a:hover { opacity: 0.85; }
-
-    .container { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; position: relative; z-index: 1; }
-
-    header.hero { padding: 5rem 1rem 4rem; position: relative; overflow: hidden; }
-    header.hero::before {
-      content: '';
-      position: absolute;
-      inset: -50% -50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 128, 192, 0.15) 0%, transparent 45%);
-      z-index: -1;
-    }
-
-    .badge-method {
-      display: inline-block;
-      padding: 0.45rem 1rem;
-      border-radius: var(--radius);
-      background: rgba(255, 128, 192, 0.10);
-      border: 1px solid var(--rosa);
-      color: var(--rosa);
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      animation: fade-in-up 0.6s ease-out both;
-    }
-
-    @keyframes fade-in-up {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    header.hero h1 {
-      font-size: clamp(2rem, 5vw, 3rem);
-      font-weight: 800;
-      margin-bottom: 0.75rem;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, var(--magenta) 0%, var(--lila) 50%, var(--azul-real) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-size: 200% auto;
-      animation: text-gradient 4s linear infinite;
-    }
-
-    @keyframes text-gradient {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    header.hero p { color: var(--muted); font-size: 1.05rem; max-width: 640px; margin-bottom: 1rem; }
-
-    .exhibition-card {
-      position: relative;
-      padding: 2rem 1.75rem;
-      border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid transparent;
-      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
-        linear-gradient(135deg, var(--magenta), var(--lila));
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      margin-bottom: 1.5rem;
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
-      overflow: hidden;
-      animation: fade-in-up 0.5s ease-out both;
-    }
-
-    .exhibition-card::before {
-      content: '';
-      position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(255, 0, 144, 0.05), rgba(192, 128, 255, 0.05));
-      opacity: 0;
-      transition: opacity 0.4s ease;
-      border-radius: var(--radius);
+      z-index: 0;
       pointer-events: none;
+      opacity: 0.5;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(36, 26, 18, 0.05) 0.5px, transparent 0.6px);
+      background-size: 5px 5px;
     }
 
-    .exhibition-card:hover {
-      transform: translateY(-8px) scale(1.02);
-      border-color: var(--magenta);
-      box-shadow: 0 30px 60px -15px rgba(255, 0, 144, 0.35);
+    a { color: var(--cobalt); text-decoration: none; }
+    a:hover { color: var(--terracotta); }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 clamp(1.1rem, 4vw, 2.5rem);
     }
 
-    .exhibition-card:hover::before { opacity: 1; }
-
-    .exhibition-card header {
+    .museum-bar {
       display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.6rem 1.5rem;
+      padding: 1.6rem 0 1.2rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .museum-bar__inst {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .museum-bar__nav {
+      display: flex;
+      gap: 1.2rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .museum-bar__nav a { color: var(--muted); }
+    .museum-bar__nav a:hover { color: var(--cobalt); }
+
+    .catalogue {
+      padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2rem, 5vw, 3.5rem);
+      border-bottom: 1px solid var(--line);
+    }
+    .catalogue__label {
+      display: inline-flex;
       align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
+      gap: 0.6rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 1.2rem;
+    }
+    .catalogue__label::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--terracotta);
+    }
+    .catalogue h1 {
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: clamp(2.8rem, 9vw, 6.4rem);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .catalogue h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--cobalt);
+    }
+    .catalogue__sub {
+      max-width: 46ch;
+      margin-top: 1.4rem;
+      font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+      font-style: italic;
+      color: var(--ink-soft);
+    }
+    .catalogue__meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.2rem 2rem;
+      margin-top: 2.2rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--line);
+    }
+    .catalogue__meta span {
+      display: block;
+      font-size: 0.64rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 0.25rem;
+    }
+    .catalogue__meta strong {
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--ink);
+      letter-spacing: 0.01em;
     }
 
-    .badge-event {
-      padding: 0.3rem 0.8rem;
-      border-radius: var(--radius);
-      background: rgba(255, 128, 192, 0.10);
-      border: 1px solid var(--rosa);
-      color: var(--rosa);
-      font-size: 0.7rem;
-      font-weight: 700;
+    .exhibit {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(1.8rem, 5vw, 3.5rem);
+      align-items: center;
+      padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tile-frame {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      padding: 14px;
+      background: var(--paper-light);
+      border: 1px solid var(--gold);
+      box-shadow: 0 26px 50px -30px rgba(36, 26, 18, 0.55);
+    }
+    .tile-frame__inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 50%, var(--paper-light) 0 16%, transparent 16.5%),
+        repeating-conic-gradient(from 0deg at 50% 50%,
+          var(--cobalt) 0deg 10deg,
+          var(--paper-light) 10deg 24deg,
+          var(--terracotta) 24deg 28deg,
+          var(--paper-light) 28deg 44deg);
+      border: 6px solid var(--paper-light);
+      outline: 1px solid rgba(30, 58, 95, 0.35);
+      outline-offset: -16px;
+    }
+    .tile-frame__medallion {
+      width: 54%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, var(--gold) 0 14%, transparent 14.5%),
+        conic-gradient(from 0deg, var(--cobalt) 0 30deg, var(--paper-light) 30deg 60deg, var(--terracotta) 60deg 90deg, var(--paper-light) 90deg 120deg, var(--cobalt) 120deg 150deg, var(--paper-light) 150deg 180deg, var(--terracotta) 180deg 210deg, var(--paper-light) 210deg 240deg, var(--cobalt) 240deg 270deg, var(--paper-light) 270deg 300deg, var(--terracotta) 300deg 330deg, var(--paper-light) 330deg 360deg);
+      box-shadow: 0 0 0 8px var(--paper-light), 0 0 0 9px var(--cobalt);
+    }
+    .tile-frame figcaption {
+      position: absolute;
+      left: 14px;
+      bottom: -2.1rem;
+      font-size: 0.74rem;
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    .wall-label { max-width: 56ch; }
+    .wall-label__plaque {
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
+      color: var(--cobalt);
+      margin-bottom: 0.8rem;
+    }
+    .wall-label h2 {
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin-bottom: 1rem;
+    }
+    .wall-label p { color: var(--ink-soft); margin-bottom: 0.9rem; }
+    .wall-label__credit {
+      display: inline-block;
+      margin-top: 0.6rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .publish {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: clamp(1.8rem, 5vw, 3.5rem);
+      padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .publish h2 {
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      margin-bottom: 0.8rem;
+    }
+    .publish__intro { color: var(--ink-soft); margin-bottom: 1.5rem; max-width: 52ch; }
+    .widget-slot {
+      padding: clamp(0.6rem, 2vw, 1.2rem);
+      background: var(--paper-light);
+      border: 1px solid var(--gold);
+      box-shadow: 0 20px 44px -34px rgba(36, 26, 18, 0.5);
+    }
+
+    .publish__notes { display: grid; gap: 1rem; align-content: start; }
+    .note {
+      padding: 1.1rem 1.2rem;
+      background: var(--paper-light);
+      border-left: 3px solid var(--cobalt);
+    }
+    .note:nth-child(2) { border-left-color: var(--terracotta); }
+    .note b {
+      display: block;
+      font-family: var(--display);
+      font-size: 0.95rem;
+      color: var(--cobalt);
+      margin-bottom: 0.3rem;
+    }
+    .note:nth-child(2) b { color: var(--terracotta); }
+    .note span { color: var(--ink-soft); font-size: 0.9rem; line-height: 1.6; }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 2rem 0 3rem;
+      color: var(--muted);
+      font-size: 0.8rem;
       letter-spacing: 0.05em;
     }
+    footer a { color: var(--cobalt); }
 
-    .exhibition-card h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.6rem; color: var(--texto); }
-    .exhibition-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.5rem; }
-    .exhibition-card strong { color: var(--texto); }
-
-    .info-panel {
-      position: relative;
-      padding: 1.75rem;
-      border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid transparent;
-      background-image: linear-gradient(var(--azul-marino), var(--azul-marino)),
-        linear-gradient(135deg, var(--magenta), var(--lila));
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      margin-top: 2rem;
+    @media (max-width: 780px) {
+      .exhibit, .publish { grid-template-columns: 1fr; }
+      .tile-frame { max-width: 340px; margin: 0 auto 2rem; }
+      .tile-frame figcaption { bottom: -1.8rem; }
     }
-
-    .info-panel h3 { font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--texto); }
-    .info-panel p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.75rem; }
-
-    .callout {
-      padding: 1rem;
-      border-radius: var(--radius);
-      background: rgba(255, 128, 192, 0.08);
-      border: 1px solid rgba(255, 128, 192, 0.2);
-      color: #fce7f3;
-      font-size: 0.9rem;
-      margin-top: 1rem;
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
     }
-    .callout strong { color: var(--rosa); }
-
-    #radar-event-widget {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-    }
-
-    @media (max-width: 640px) { .container { padding: 1rem; } }
   </style>
 </head>
 <body>
-  <div class="mesh-bg"></div>
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="blob blob-3"></div>
+  <div class="shell">
+    <header class="museum-bar">
+      <span class="museum-bar__inst">Benemérita Universidad Autónoma de Puebla · BUAP</span>
+      <nav class="museum-bar__nav" aria-label="Navegación">
+        <a href="../">Red de socios</a>
+        <a href="#exposicion">Exposición</a>
+        <a href="#publicar">Publicar</a>
+      </nav>
+    </header>
 
-  <header class="hero">
-    <div class="container">
-      <span class="badge-method">Socio Simulado 3 Metodo: Widget Interactivo Integrado</span>
-      <h1>Museo Universitario Casa de los Munecos (BUAP)</h1>
-      <p>Emblema del arte barroco poblano del siglo XVIII. Integracion via componente Widget abierto.</p>
-    </div>
-  </header>
-
-  <main class="container">
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
-      <div>
-        <h2>Exposicion Temporal</h2>
-        <article class="exhibition-card">
-          <header>
-            <span class="badge-event">Exposicion schema:ExhibitionEvent</span>
-          </header>
-          <h3>El Arte Virreinal y Novohispano en Puebla</h3>
-          <p><strong>Permanencia:</strong> 01 Dic 2026 - 28 Feb 2027</p>
-          <p>Muestra curatorial con más de 80 piezas pictóricas y escultóricas de los siglos XVII y XVIII procedentes del acervo universitario.</p>
-          <p>Lugar: 2 Norte 2, Centro Histórico de Puebla</p>
-        </article>
-
-        <div class="callout">
-          <strong>Ventaja del Widget:</strong> Es la forma mas facil de adopcion para centros culturales que no tienen desarrolladores ni CMS moderno. Solo copian y pegan 2 lineas de codigo en su sitio web.<br>
-          <strong>Reto:</strong> Requiere que el usuario final o administrador pulse el boton de sincronizacion o cargue el widget en su navegador.
-        </div>
-      </div>
-
-      <div>
-        <div class="info-panel">
-          <h3>Widget de Radar Cultural Integrado</h3>
-          <p>A continuacion se muestra el widget real funcionando en este portal socio:</p>
-
-          <div id="radar-event-widget"
-               data-partner-name="Museo Universitario Casa de los Muñecos"
-               data-radar-api="http://127.0.0.1:8000">
+    <main>
+      <section class="catalogue" aria-labelledby="museo-title">
+        <p class="catalogue__label">Museo Universitario</p>
+        <h1 id="museo-title">Casa de los <em>Muñecos</em></h1>
+        <p class="catalogue__sub">Arte virreinal y novohispano en el corazón del Centro Histórico de Puebla.</p>
+        <div class="catalogue__meta">
+          <div>
+            <span>Exposición</span>
+            <strong>01 dic 2026 — 28 feb 2027</strong>
           </div>
-
+          <div>
+            <span>Sede</span>
+            <strong>2 Norte 2, Centro Histórico</strong>
+          </div>
+          <div>
+            <span>Acceso</span>
+            <strong>$40 MXN · estudiantes gratis</strong>
+          </div>
         </div>
-      </div>
-    </div>
-  </main>
+      </section>
+
+      <section class="exhibit" id="exposicion" aria-labelledby="expo-title">
+        <figure class="tile-frame">
+          <div class="tile-frame__inner" aria-hidden="true">
+            <div class="tile-frame__medallion"></div>
+          </div>
+          <figcaption>Talavera poblana · motivos de la colección</figcaption>
+        </figure>
+        <div class="wall-label">
+          <p class="wall-label__plaque">Sala I · Acervo universitario</p>
+          <h2 id="expo-title">El Arte Virreinal y Novohispano en Puebla</h2>
+          <p>
+            Muestra curatorial con más de 80 piezas pictóricas y escultóricas de los siglos XVII
+            y XVIII, procedentes del acervo de la universidad y de préstamos de colecciones
+            particulares.
+          </p>
+          <p>
+            El recorrido cruza la pintura de castas, el retablo dorado y la loza de talavera
+            que dio fama a Puebla, con lecturas contemporáneas sobre el barroco americano.
+          </p>
+          <span class="wall-label__credit">80 piezas · pintura, escultura y artes aplicadas</span>
+        </div>
+      </section>
+
+      <section class="publish" id="publicar" aria-labelledby="publicar-title">
+        <div>
+          <h2 id="publicar-title">Publica esta exposición</h2>
+          <p class="publish__intro">
+            El museo envía la ficha a Radar Cultural con un widget embebido. Sin CMS propio,
+            sin servidor dedicado: solo dos líneas de código en esta página.
+          </p>
+          <div class="widget-slot">
+            <div id="radar-event-widget"
+                 data-partner-name="Museo Universitario Casa de los Muñecos"
+                 data-radar-api="http://127.0.0.1:8000">
+            </div>
+          </div>
+        </div>
+        <aside class="publish__notes" aria-label="Notas sobre el método">
+          <div class="note">
+            <b>Ventaja del widget</b>
+            <span>Es la vía de adopción más simple para centros culturales sin equipo técnico: copiar y pegar.</span>
+          </div>
+          <div class="note">
+            <b>Qué cuidar</b>
+            <span>La publicación ocurre cuando alguien pulsa el botón o carga el widget en su navegador.</span>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer>
+      <span>Museo Universitario Casa de los Muñecos · 2 Norte 2, Centro Histórico de Puebla</span>
+      <span>Institución en <a href="https://www.wikidata.org/wiki/Q495032" target="_blank" rel="noopener noreferrer">Wikidata Q495032</a></span>
+    </footer>
+  </div>
 
   <script src="/widget/radar-widget.js"></script>
-
-  <script>
-    const bg = document.querySelector('.mesh-bg');
-    window.addEventListener('scroll', () => {
-      const offset = window.pageYOffset * 0.4;
-      bg.style.transform = 'translateY(' + offset + 'px)';
-    });
-  </script>
 </body>
 </html>

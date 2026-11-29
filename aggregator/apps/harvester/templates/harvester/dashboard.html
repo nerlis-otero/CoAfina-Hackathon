@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07090f">
+    <meta name="description" content="Panel de ingesta y cosecha del agregador Radar Cultural">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <title>Panel de Ingesta | Radar Cultural</title>
+    <style>
+      :root {
+        --bg: #07090f;
+        --panel: #0d1220;
+        --panel-soft: #111827;
+        --text: #ece4d3;
+        --muted: #8b94a3;
+        --signal: #5fe0c8;
+        --amber: #f0b24a;
+        --coral: #ff7a66;
+        --line: rgba(236, 228, 211, 0.14);
+        --line-strong: rgba(236, 228, 211, 0.28);
+        --display: 'Syne', 'Segoe UI', system-ui, sans-serif;
+        --body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+        color-scheme: dark;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.6; }
+
+      body {
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 12% 6%, rgba(95, 224, 200, 0.10) 0%, transparent 32%),
+          radial-gradient(circle at 88% 86%, rgba(240, 178, 74, 0.07) 0%, transparent 30%),
+          var(--bg);
+      }
+
+      a { color: var(--signal); text-decoration: none; }
+      a:hover { color: var(--text); }
+
+      .shell { max-width: 1120px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem); }
+
+      .site-header {
+        border-bottom: 1px solid var(--line);
+        background: rgba(7, 9, 15, 0.82);
+        backdrop-filter: blur(14px);
+        position: sticky; top: 0; z-index: 50;
+      }
+      .site-header__inner {
+        max-width: 1120px; margin: 0 auto;
+        padding: 0.9rem clamp(1rem, 4vw, 2rem);
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      }
+      .brand {
+        display: inline-flex; align-items: center; gap: 0.6rem;
+        font-family: var(--display); font-weight: 700; font-size: 1.05rem; color: var(--text);
+      }
+      .brand__mark { width: 26px; height: 26px; color: var(--signal); flex: none; }
+      .brand span span { color: var(--signal); }
+      .site-nav { display: flex; gap: 1.4rem; font-size: 0.85rem; }
+      .site-nav a { color: var(--muted); }
+      .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--text); }
+
+      main { padding: clamp(2.5rem, 6vw, 4rem) 0 4rem; }
+
+      .hero { padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+      .hero__eyebrow {
+        font-size: 0.66rem; letter-spacing: 0.26em; text-transform: uppercase;
+        color: var(--signal); margin-bottom: 0.8rem;
+      }
+      .hero h1 {
+        font-family: var(--display); font-weight: 700;
+        font-size: clamp(2rem, 5.5vw, 3.4rem); line-height: 1.04;
+        letter-spacing: -0.03em;
+      }
+      .hero p { color: var(--muted); max-width: 62ch; margin-top: 0.9rem; }
+
+      .stats {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        margin-top: 1.6rem; border: 1px solid var(--line); background: var(--panel);
+      }
+      .stat { padding: 1.3rem 1.4rem; }
+      .stat + .stat { border-left: 1px solid var(--line); }
+      .stat strong {
+        display: block; font-family: var(--display); font-weight: 700;
+        font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1; color: var(--amber);
+      }
+      .stat span {
+        display: block; margin-top: 0.4rem; font-size: 0.64rem;
+        letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+      }
+
+      .console {
+        margin-top: 1.6rem; padding: clamp(1.3rem, 3vw, 1.9rem);
+        background: var(--panel); border: 1px solid var(--line);
+      }
+      .console h2 {
+        font-family: var(--display); font-weight: 600; font-size: 1.15rem;
+        margin-bottom: 0.5rem;
+      }
+      .console p { color: var(--muted); font-size: 0.92rem; max-width: 70ch; margin-bottom: 1.1rem; }
+      .console__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+      .btn-sync {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        padding: 0.7rem 1.1rem; border: 1px solid var(--signal);
+        background: var(--signal); color: #04201c;
+        font-family: var(--body); font-size: 0.82rem; font-weight: 600;
+        cursor: pointer; transition: transform 0.2s ease, background 0.2s ease;
+      }
+      .btn-sync:hover { transform: translateY(-2px); background: #8ff0dd; }
+      .btn-sync--ghost { background: transparent; color: var(--signal); }
+      .btn-sync--ghost:hover { background: rgba(95, 224, 200, 0.12); }
+      .btn-sync:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+      #sync-result {
+        display: none; margin-top: 1rem; padding: 1rem 1.1rem;
+        border: 1px solid var(--line-strong); background: var(--panel-soft);
+        font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+        font-size: 0.8rem; line-height: 1.7; color: var(--text);
+        white-space: pre-wrap;
+      }
+      #sync-result a { color: var(--signal); }
+
+      .section-head {
+        display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+        gap: 0.5rem 1.5rem; margin: 2.8rem 0 1rem;
+      }
+      .section-head h2 {
+        font-family: var(--display); font-weight: 600; font-size: 1.25rem;
+      }
+      .section-head span { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; }
+
+      .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--panel); }
+      table { width: 100%; border-collapse: collapse; min-width: 780px; }
+      th {
+        text-align: left; padding: 0.75rem 1rem;
+        font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase;
+        color: var(--muted); border-bottom: 1px solid var(--line-strong); font-weight: 600;
+      }
+      td { padding: 1rem; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.88rem; }
+      tr:last-child td { border-bottom: none; }
+      tr:hover td { background: var(--panel-soft); }
+
+      .badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
+      .method-badge {
+        display: inline-block; padding: 0.2rem 0.55rem;
+        font-size: 0.62rem; font-weight: 600; letter-spacing: 0.04em;
+        border: 1px solid currentColor;
+      }
+      .m-html { color: var(--amber); }
+      .m-feed { color: var(--signal); }
+      .m-widget { color: var(--coral); }
+      .m-type { color: var(--muted); }
+      .sub-info { color: var(--muted); font-size: 0.76rem; }
+
+      .event-title { font-family: var(--display); font-weight: 600; font-size: 0.98rem; color: var(--text); }
+      .event-title:hover { color: var(--signal); }
+      .work-info { margin-top: 0.35rem; font-size: 0.78rem; color: var(--muted); }
+      .work-info a { color: var(--signal); }
+      .source-line { display: block; margin-top: 0.45rem; font-size: 0.74rem; color: var(--muted); }
+
+      .qid { font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace; font-size: 0.82rem; }
+      .qid a { color: var(--amber); }
+      .date { font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace; font-size: 0.8rem; color: var(--text); white-space: nowrap; }
+
+      .formats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+      .format-link {
+        font-size: 0.7rem; padding: 0.25rem 0.55rem;
+        border: 1px solid var(--line-strong); color: var(--muted);
+        white-space: nowrap;
+      }
+      .format-link:hover { border-color: var(--signal); color: var(--signal); }
+
+      footer {
+        max-width: 1120px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 2rem) 3rem;
+        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+        border-top: 1px solid var(--line); color: var(--muted);
+        font-size: 0.78rem; letter-spacing: 0.04em;
+      }
+      footer a { color: var(--text); }
+      footer a:hover { color: var(--signal); }
+
+      @media (max-width: 640px) {
+        .stats { grid-template-columns: 1fr; }
+        .stat + .stat { border-left: none; border-top: 1px solid var(--line); }
+        .site-nav { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="/" aria-label="Radar Cultural, inicio">
+          <svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+            <circle cx="16" cy="16" r="8" stroke="currentColor" stroke-width="1.5" opacity=".7"/>
+            <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
+            <path d="M16 16 L16 2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M16 16 L27 23" stroke="currentColor" stroke-width="1.5" opacity=".6"/>
+          </svg>
+          <span>Radar <span>Cultural</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Principal">
+          <a href="/agenda/">Agenda</a>
+          <a href="/harvester/" aria-current="page">Harvester</a>
+          <a href="/api/v1/events/">API abierta</a>
+          <a href="/sparql/">SPARQL</a>
+          <a href="http://127.0.0.1:5000/" target="_blank" rel="noopener">Sitios socios</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="shell">
+        <section class="hero" aria-labelledby="panel-title">
+          <p class="hero__eyebrow">Control de recolección</p>
+          <h1 id="panel-title">Panel de ingesta</h1>
+          <p>
+            El motor Harvester consulta los sitios socios por HTTP y recibe publicaciones del
+            widget en tiempo real. Cada evento se normaliza, se deduplica y se expone en formatos abiertos.
+          </p>
+          <div class="stats">
+            <div class="stat">
+              <strong>{{ event_count }}</strong>
+              <span>Eventos en Radar</span>
+            </div>
+            <div class="stat">
+              <strong>{{ place_count }}</strong>
+              <span>Recintos federados</span>
+            </div>
+            <div class="stat">
+              <strong>3 / 3</strong>
+              <span>Vías demostradas</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="console" aria-labelledby="sync-title">
+          <h2 id="sync-title">Sincronización HTTP en vivo</h2>
+          <p>
+            El harvester hace peticiones reales a los sitios socios en el puerto 5000
+            (<code>/teatro/</code> y <code>/festival/</code>). El evento del museo llega por PUSH
+            cuando se pulsa el widget en <code>http://127.0.0.1:5000/museo/</code>.
+          </p>
+          <div class="console__actions">
+            <button id="btn-sync-json" class="btn-sync" type="button" onclick="runSync('json')">Cosechar HTML + JSON-LD</button>
+            <button id="btn-sync-csv" class="btn-sync btn-sync--ghost" type="button" onclick="runSync('csv')">Cosechar HTML + CSV</button>
+          </div>
+          <div id="sync-result" role="status" aria-live="polite"></div>
+        </section>
+
+        <div class="section-head">
+          <h2>Cartelera agregada</h2>
+          <span>Datos enlazados · últimos 20 eventos</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Evento</th>
+                <th>Recinto</th>
+                <th>Wikidata</th>
+                <th>Inicio</th>
+                <th>Formatos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for event in events %}
+                <tr>
+                  <td>
+                    <div class="badges">
+                      <span class="method-badge {{ event.method_class }}">{{ event.method_label }}</span>
+                      {% if event.schema_type %}<span class="method-badge m-type">{{ event.schema_type }}</span>{% endif %}
+                      {% if event.super_event_title %}
+                        <span class="sub-info">Sub-evento de {{ event.super_event_title }}…</span>
+                      {% elif event.sub_events_count %}
+                        <span class="method-badge m-feed">{{ event.sub_events_count }} sub-eventos</span>
+                      {% endif %}
+                    </div>
+                    <a class="event-title" href="/eventos/{{ event.slug }}/" target="_blank">{{ event.title }}</a>
+                    {% if event.work_performed_name %}
+                      <div class="work-info">
+                        Obra:
+                        {% if event.work_performed_wikidata_id %}
+                          <a href="https://www.wikidata.org/wiki/{{ event.work_performed_wikidata_id }}" target="_blank" rel="noopener noreferrer">{{ event.work_performed_name }} ({{ event.work_performed_wikidata_id }})</a>
+                        {% else %}
+                          {{ event.work_performed_name }}
+                        {% endif %}
+                      </div>
+                    {% endif %}
+                    {% if event.performer_name %}
+                      <div class="work-info">
+                        Elenco:
+                        {% if event.performer_wikidata_id %}
+                          <a href="https://www.wikidata.org/wiki/{{ event.performer_wikidata_id }}" target="_blank" rel="noopener noreferrer">{{ event.performer_name }} ({{ event.performer_wikidata_id }})</a>
+                        {% else %}
+                          {{ event.performer_name }}
+                        {% endif %}
+                      </div>
+                    {% endif %}
+                    {% if event.parent_org_wikidata_id %}
+                      <div class="work-info">
+                        <a href="https://www.wikidata.org/wiki/{{ event.parent_org_wikidata_id }}" target="_blank" rel="noopener noreferrer">{{ event.parent_org_name|default:event.parent_org_wikidata_id }}</a>
+                      </div>
+                    {% endif %}
+                    <span class="source-line">
+                      Fuente:
+                      {% if event.source_is_http %}
+                        <a href="{{ event.source_url }}" target="_blank" rel="noopener noreferrer">abrir</a>
+                      {% else %}
+                        {{ event.source_url }}
+                      {% endif %}
+                    </span>
+                  </td>
+                  <td>{{ event.place_name }}</td>
+                  <td class="qid">
+                    {% if event.place_qid %}
+                      <a href="https://www.wikidata.org/wiki/{{ event.place_qid }}" target="_blank" rel="noopener noreferrer">{{ event.place_qid }}</a>
+                    {% else %}
+                      <span class="sub-info">N/A</span>
+                    {% endif %}
+                  </td>
+                  <td class="date">{{ event.starts_at|date:"Y-m-d H:i"|default:"N/A" }}</td>
+                  <td>
+                    <div class="formats">
+                      <a class="format-link" href="/eventos/{{ event.slug }}/" target="_blank">Ficha</a>
+                      <a class="format-link" href="/api/v1/events/{{ event.slug }}/schema/" target="_blank">JSON-LD</a>
+                      <a class="format-link" href="/api/v1/events/{{ event.slug }}/schema.rdf" target="_blank">RDF</a>
+                      <a class="format-link" href="/api/v1/events/{{ event.slug }}/calendar.ics" target="_blank">iCal</a>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5">
+                    <span class="sub-info">Todavía no hay eventos. Ejecuta una cosecha para poblar la agenda.</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <a href="/">Radar Cultural</a>
+      <span>La cultura sucede. Que nadie se la pierda.</span>
+    </footer>
+
+    <script>
+      async function runSync(feedFormat = 'json') {
+        const btnJson = document.getElementById('btn-sync-json');
+        const btnCsv = document.getElementById('btn-sync-csv');
+        const resBox = document.getElementById('sync-result');
+        btnJson.disabled = true;
+        btnCsv.disabled = true;
+        resBox.style.display = 'block';
+        resBox.style.color = 'var(--muted)';
+        resBox.textContent = 'Conectando vía HTTP con los sitios socios (feed: ' + feedFormat + ')…';
+
+        try {
+          const resp = await fetch('/api/v1/harvester/run/?feed_format=' + encodeURIComponent(feedFormat), { method: 'POST' });
+          const data = await resp.json();
+          const hasErrors = data.errors && data.errors.length > 0;
+
+          let errorHtml = '';
+          if (hasErrors) {
+            errorHtml = '<br><br>Avisos:<br>' + data.errors.map(function (e) { return '· ' + e; }).join('<br>');
+          }
+          const widgetInfo = data.methods['3_widget_push'];
+          resBox.innerHTML =
+            '<strong>' + (hasErrors ? 'Cosecha completada con avisos' : 'Sincronización HTTP exitosa') + '</strong><br>' +
+            'HTML / JSON-LD: ' + data.methods['1_html_microdata'].found + ' encontrados (' + data.methods['1_html_microdata'].created + ' nuevos, ' + data.methods['1_html_microdata'].updated + ' actualizados)<br>' +
+            'Feed ' + feedFormat.toUpperCase() + ': ' + data.methods['2_downloadable_feed'].found + ' encontrados (' + data.methods['2_downloadable_feed'].created + ' nuevos, ' + data.methods['2_downloadable_feed'].updated + ' actualizados)<br>' +
+            'Widget PUSH: ' + widgetInfo.received_in_db + ' eventos en la base de datos' +
+            errorHtml +
+            '<br><br><a href="javascript:location.reload()">Recargar la tabla</a>';
+        } catch (err) {
+          resBox.innerHTML = '<strong>Error durante la sincronización:</strong> ' + err;
+        } finally {
+          btnJson.disabled = false;
+          btnCsv.disabled = false;
+        }
+      }
+    </script>
+  </body>
+</html>
