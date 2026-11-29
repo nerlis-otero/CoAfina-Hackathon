@@ -199,6 +199,7 @@ class HarvesterDashboardView(View):
       opacity: 0;
       transition: opacity 0.4s ease;
       border-radius: var(--radius);
+      pointer-events: none;
     }}
     .card-stat:hover {{
       transform: translateY(-8px) scale(1.02);
