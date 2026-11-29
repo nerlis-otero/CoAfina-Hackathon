@@ -399,7 +399,7 @@
               <section class="detail-section" aria-labelledby="links-title">
                 <h3 id="links-title">Mas informacion</h3>
                 <ul class="related-links">
-                  {% for link in event_links %}<li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></li>{% endfor %}
+                  {% for link in event_links %}<li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }} ↗</a></li>{% endfor %}
                 </ul>
               </section>
             {% endif %}
@@ -435,7 +435,7 @@
                   <ul class="admission-list">
                     {% for option in admission_options %}
                       <li>
-                        {% if option.url %}<a href="{{ option.url }}" target="_blank" rel="noopener noreferrer">{% endif %}{{ option.name }} {{ option.price }} {{ option.price_currency }}{% if option.url %}</a>{% endif %}
+                        {% if option.url %}<a href="{{ option.url }}" target="_blank" rel="noopener noreferrer">{% endif %}{{ option.name }} · {{ option.price }} {{ option.price_currency }}{% if option.url %}</a>{% endif %}
                       </li>
                     {% empty %}
                       <li>Consulta las opciones en la fuente.</li>

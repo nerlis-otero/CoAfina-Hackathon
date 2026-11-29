@@ -189,7 +189,7 @@
         "@type": "ExhibitionEvent",
         "@id": "urn:museobuap:exposicion:arte-virreinal",
         "name": "El Arte Virreinal y Novohispano en Puebla",
-        "description": "Muestra curatorial de mas de 80 piezas pictoricas y escultoricas de los siglos XVII y XVIII.",
+        "description": "Muestra curatorial de más de 80 piezas pictóricas y escultóricas de los siglos XVII y XVIII.",
         "startDate": "2026-12-01T10:00:00-06:00",
         "endDate": "2027-02-28T18:00:00-06:00",
         "location": {
@@ -201,7 +201,12 @@
         "organizer": {
           "@type": "Organization",
           "name": partnerName,
-          "sameAs": "https://www.wikidata.org/wiki/Q495032"
+          "sameAs": "https://www.wikidata.org/wiki/Q18635037",
+          "parentOrganization": {
+            "@type": "Organization",
+            "name": "Benemérita Universidad Autónoma de Puebla (BUAP)",
+            "sameAs": "https://www.wikidata.org/wiki/Q495032"
+          }
         },
         "offers": {
           "@type": "Offer",

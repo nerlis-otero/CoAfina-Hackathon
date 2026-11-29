@@ -4,6 +4,7 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.utils.html import escape
+from django.utils import timezone
 
 from apps.events.models import Event
 from apps.catalog.models import Place
@@ -401,7 +402,7 @@ class HarvesterDashboardView(View):
             </td>
             <td>{place_name}</td>
             <td>{wikidata_link}</td>
-            <td>{ev.starts_at.strftime('%Y-%m-%d %H:%M') if ev.starts_at else 'N/A'}</td>
+            <td>{timezone.localtime(ev.starts_at).strftime('%Y-%m-%d %H:%M') if ev.starts_at else 'N/A'}</td>
             <td>
               <a href="/eventos/{safe_slug}/" target="_blank" class="open-link">Ficha Web</a>
               <a href="/api/v1/events/{safe_slug}/schema/" target="_blank" class="open-link">JSON-LD</a>

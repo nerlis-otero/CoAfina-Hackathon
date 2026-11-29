@@ -168,14 +168,16 @@ def upsert_event_from_schema(event_data, source_url, method_name='desconocido', 
             'price_currency': o.get('priceCurrency', 'MXN')
         } for o in offers]
 
-    # Organizador externo
+    # Organizador externo (hereda el del super_event si el subevento no declara uno propio)
     organizer_data = event_data.get('organizer', {})
-    if isinstance(organizer_data, dict):
-        organizer_name = organizer_data.get('name') or 'Organizador Cultural'
-    elif organizer_data:
-        organizer_name = str(organizer_data)
+    if isinstance(organizer_data, dict) and organizer_data.get('name'):
+        organizer_name = organizer_data['name']
+    elif isinstance(organizer_data, str) and organizer_data.strip():
+        organizer_name = organizer_data.strip()
+    elif parent_event and parent_event.external_organizer_name:
+        organizer_name = parent_event.external_organizer_name
     else:
-        organizer_name = 'Comité Organizador'
+        organizer_name = 'Organizador Cultural'
 
     # Imagen
     image_url = event_data.get('image', '')
