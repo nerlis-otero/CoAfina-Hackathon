@@ -10,3 +10,8 @@ ignore = ["DJ001"]
 [tool.ruff.format]
 quote-style = "single"
 indent-style = "space"
+
+# Vercel: aplica las migraciones contra la base de datos del entorno durante el build.
+# (collectstatic lo ejecuta Vercel automáticamente porque STATIC_ROOT está definido).
+[tool.vercel.scripts]
+build = "python manage.py migrate --noinput"

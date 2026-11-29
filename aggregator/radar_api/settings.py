@@ -32,6 +32,18 @@ CSRF_TRUSTED_ORIGINS = csv_env('DJANGO_CSRF_TRUSTED_ORIGINS')
 if '*' in ALLOWED_HOSTS:
     raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS no admite comodines.')
 
+# En Vercel se aceptan exactamente los dominios de este despliegue (variables de
+# sistema que Vercel inyecta), sin comodines.
+for vercel_host_var in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+    vercel_host = env(vercel_host_var, default='').strip()
+    if vercel_host and vercel_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(vercel_host)
+        CSRF_TRUSTED_ORIGINS.append(f'https://{vercel_host}')
+
+# Red de sitios socios: URL que el harvester consulta y URL pública para los enlaces.
+PARTNER_BASE_URL = env('PARTNER_BASE_URL', default='http://127.0.0.1:5000').rstrip('/')
+PARTNERS_PUBLIC_URL = env('PARTNERS_PUBLIC_URL', default='http://127.0.0.1:5000').rstrip('/')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -75,6 +87,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'radar_api.context_processors.partner_links',
             ],
         },
     },

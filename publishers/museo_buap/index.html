@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="radar-api" content="">
   <title>Museo Universitario Casa de los Muñecos | Exposiciones</title>
   <meta name="description" content="Museo Universitario Casa de los Muñecos, BUAP. Exposición de arte virreinal y novohispano en Puebla.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -283,15 +284,80 @@
     }
     footer a { color: var(--cobalt); }
 
+    /* ── Movimiento ──────────────────────────────────────────────
+       Momento focal: el azulejo se esmalta. El color de la talavera se
+       extiende desde el centro como el vidriado en el horno y el medallón
+       gira hasta asentarse. El resto del catálogo se mueve con calma de sala. */
+    @view-transition { navigation: auto; }
+    ::selection { background: rgba(30, 58, 95, 0.22); color: var(--ink); }
+
+    .catalogue__label::before { transform-origin: left; animation: line-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both; }
+    .catalogue__label { animation: soft-in 0.7s ease-out both; }
+    .catalogue h1 { animation: settle 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+    .catalogue h1 em { display: inline-block; animation: settle 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both; }
+    .catalogue__sub { animation: settle 1s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both; }
+    .catalogue__meta > div { animation: soft-in 0.8s ease-out both; }
+    .catalogue__meta > div:nth-child(1) { animation-delay: 0.6s; }
+    .catalogue__meta > div:nth-child(2) { animation-delay: 0.7s; }
+    .catalogue__meta > div:nth-child(3) { animation-delay: 0.8s; }
+    @keyframes settle {
+      from { opacity: 0; transform: translateY(0.35em); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes soft-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes line-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+    .tile-frame__medallion { transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    .tile-frame:hover .tile-frame__medallion { transform: rotate(30deg); }
+
+    .js .tile-frame__inner { clip-path: circle(0% at 50% 50%); filter: saturate(0.2) brightness(1.15); }
+    .js .tile-frame__medallion { opacity: 0; transform: rotate(-120deg) scale(0.7); }
+    .js .tile-frame figcaption { opacity: 0; }
+    .js .exhibit.is-in .tile-frame__inner {
+      clip-path: circle(75% at 50% 50%);
+      filter: none;
+      transition: clip-path 1.6s cubic-bezier(0.65, 0, 0.35, 1), filter 1.2s ease-out 0.6s;
+    }
+    .js .exhibit.is-in .tile-frame__medallion {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.6s ease-out 0.5s, transform 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s;
+    }
+    .js .exhibit.is-in .tile-frame:hover .tile-frame__medallion { transform: rotate(30deg); transition-delay: 0s; }
+    .js .exhibit.is-in .tile-frame figcaption { opacity: 1; transition: opacity 0.8s ease-out 1.4s; }
+
+    .js .wall-label > * { opacity: 0; transform: translateY(14px); }
+    .js .exhibit.is-in .wall-label > * {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.8s ease-out, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .js .exhibit.is-in .wall-label > :nth-child(2) { transition-delay: 0.1s; }
+    .js .exhibit.is-in .wall-label > :nth-child(3) { transition-delay: 0.2s; }
+    .js .exhibit.is-in .wall-label > :nth-child(4) { transition-delay: 0.3s; }
+    .js .exhibit.is-in .wall-label > :nth-child(5) { transition-delay: 0.4s; }
+
+    .museum-bar__nav a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease; }
+    .museum-bar__nav a:hover { background-size: 100% 1px; }
+
     @media (max-width: 780px) {
       .exhibit, .publish { grid-template-columns: 1fr; }
       .tile-frame { max-width: 340px; margin: 0 auto 2rem; }
       .tile-frame figcaption { bottom: -1.8rem; }
     }
     @media (prefers-reduced-motion: reduce) {
+      /* El azulejo aparece ya esmaltado, sin giro; los textos llegan con fundidos. */
+      .catalogue h1, .catalogue h1 em, .catalogue__sub { animation-name: soft-in; }
+      .catalogue__label::before { animation: none; }
+      .js .tile-frame__inner, .js .exhibit.is-in .tile-frame__inner { clip-path: none; transition: filter 0.6s ease-out; }
+      .js .tile-frame__medallion, .js .exhibit.is-in .tile-frame__medallion,
+      .tile-frame:hover .tile-frame__medallion, .js .exhibit.is-in .tile-frame:hover .tile-frame__medallion { transform: none; }
+      .js .wall-label > *, .js .exhibit.is-in .wall-label > * { transform: none; }
       html { scroll-behavior: auto; }
+      @view-transition { navigation: none; }
     }
   </style>
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <div class="shell">
@@ -381,6 +447,28 @@
     </footer>
   </div>
 
+  <script>
+    (() => {
+      const exhibit = document.querySelector('.exhibit');
+      if (!exhibit) return;
+      if (!('IntersectionObserver' in window)) { exhibit.classList.add('is-in'); return; }
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { exhibit.classList.add('is-in'); io.disconnect(); }
+      }, { threshold: 0.3 });
+      io.observe(exhibit);
+    })();
+  </script>
+  <script>
+    // En local el widget publica al agregador en 127.0.0.1:8000; desplegado, al
+    // agregador público indicado en <meta name="radar-api">.
+    (() => {
+      const isLocal = ['127.0.0.1', 'localhost'].includes(location.hostname);
+      const deployed = document.querySelector('meta[name="radar-api"]')?.content;
+      if (!isLocal && deployed) {
+        document.getElementById('radar-event-widget').dataset.radarApi = deployed;
+      }
+    })();
+  </script>
   <script src="/widget/radar-widget.js"></script>
 </body>
 </html>

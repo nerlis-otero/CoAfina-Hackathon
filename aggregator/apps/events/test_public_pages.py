@@ -84,7 +84,8 @@ class PublicEventPageTests(TestCase):
         response = self.client.get(f'/eventos/{self.event.slug}/')
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertEqual(html.count('</script>'), 3)
+        # Tema inicial, JSON-LD, script de la página y motion.js: el título no añade ninguno.
+        self.assertEqual(html.count('</script>'), 4)
         self.assertIn(r'\u003C/script\u003E', html)
         self.assertNotIn('<script>alert(1)</script>', html)
 

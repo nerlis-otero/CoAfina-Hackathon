@@ -1,5 +1,6 @@
 import json
 
+from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils.decorators import method_decorator
@@ -19,6 +20,18 @@ def _cors_response(response):
     response['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
     response['Access-Control-Allow-Headers'] = 'Content-Type'
     return response
+
+
+def _partner_url(request):
+    """URL de los sitios socios a cosechar.
+
+    Solo en desarrollo se acepta ?partner_url=. En producción el endpoint es
+    público y ese parámetro permitiría que el servidor hiciera peticiones a
+    cualquier dirección (SSRF), así que se usa únicamente la URL configurada.
+    """
+    if settings.DEBUG:
+        return request.GET.get('partner_url') or DEFAULT_PARTNER_URL
+    return DEFAULT_PARTNER_URL
 
 
 # NOTA DE SEGURIDAD: WidgetSubmitView y HarvesterRunView están abiertos sin autenticación
@@ -43,13 +56,13 @@ class HarvesterRunView(View):
         return _cors_response(HttpResponse(status=204))
 
     def post(self, request, *args, **kwargs):
-        partner_url = request.GET.get('partner_url') or DEFAULT_PARTNER_URL
+        partner_url = _partner_url(request)
         feed_format = request.GET.get('feed_format', 'json')
         results = run_full_harvest(partner_base_url=partner_url, feed_format=feed_format)
         return _cors_response(JsonResponse(results, status=200))
 
     def get(self, request, *args, **kwargs):
-        partner_url = request.GET.get('partner_url') or DEFAULT_PARTNER_URL
+        partner_url = _partner_url(request)
         feed_format = request.GET.get('feed_format', 'json')
         results = run_full_harvest(partner_base_url=partner_url, feed_format=feed_format)
         return _cors_response(JsonResponse(results, status=200))

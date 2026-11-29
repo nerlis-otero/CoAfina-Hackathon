@@ -315,6 +315,7 @@
         .agenda-item::before, .theme-toggle__thumb, .agenda-link { transition: none; }
       }
     </style>
+    <link rel="stylesheet" href="{% static 'events/motion.css' %}">
     <title>Agenda de Eventos | Radar Cultural</title>
   </head>
   <body>
@@ -336,7 +337,7 @@
           <a href="/harvester/">Harvester</a>
           <a href="/api/v1/events/">API abierta</a>
           <a href="/sparql/">SPARQL</a>
-          <a href="http://127.0.0.1:5000/" target="_blank" rel="noopener">Sitios socios</a>
+          <a href="{{ partners_public_url }}/" target="_blank" rel="noopener">Sitios socios</a>
         </nav>
         <div class="site-header__actions">
           <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema">
@@ -359,7 +360,7 @@
           <p>Eventos publicados por los sitios socios en formatos abiertos, enlazados con Schema.org y Wikidata.</p>
         </div>
         <div class="hero__count">
-          <strong>{{ events|length }}</strong>
+          <strong data-count-to="{{ events|length }}">{{ events|length }}</strong>
           <span>eventos en la red</span>
         </div>
       </div>
@@ -367,14 +368,14 @@
       {% if events %}
         <ul class="agenda">
           {% for event in events %}
-            <li class="agenda-item">
+            <li class="agenda-item" style="--i: {{ forloop.counter0 }}" data-vt-slug="{{ event.slug }}">
               <div class="agenda-date" aria-hidden="true">
                 <span class="agenda-date__day">{{ event.starts_at|date:"d" }}</span>
                 <span class="agenda-date__month">{{ event.starts_at|date:"M" }}</span>
                 <span class="agenda-date__year">{{ event.starts_at|date:"Y" }}</span>
               </div>
               <div class="agenda-body">
-                <h2><a href="{% url 'public-event-page' slug=event.slug %}">{{ event.title }}</a></h2>
+                <h2 data-vt-title><a href="{% url 'public-event-page' slug=event.slug %}">{{ event.title }}</a></h2>
                 <time class="agenda-time" datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l j \d\e F, H:i" }} · {{ event.time_zone|default:'UTC' }}</time>
                 {% if event.summary %}<p class="agenda-summary">{{ event.summary }}</p>{% endif %}
                 <div class="agenda-meta">
@@ -419,9 +420,12 @@
       updateThemeToggleLabel();
       themeToggle.addEventListener('click', () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('radar-theme', next); } catch (_) {}
-        updateThemeToggleLabel();
+        const apply = () => {
+          document.documentElement.dataset.theme = next;
+          try { localStorage.setItem('radar-theme', next); } catch (_) {}
+          updateThemeToggleLabel();
+        };
+        (window.radarSwitchTheme || ((fn) => fn()))(apply, themeToggle);
       });
       menuToggle.addEventListener('click', () => {
         const open = menuToggle.getAttribute('aria-expanded') !== 'true';
@@ -437,5 +441,6 @@
         }
       });
     </script>
+    <script src="{% static 'events/motion.js' %}"></script>
   </body>
 </html>
