@@ -46,7 +46,8 @@ class MultiPartnerHandler(http.server.SimpleHTTPRequestHandler):
             return super().translate_path(path)
 
 if __name__ == '__main__':
-    server_address = ('127.0.0.1', PORT)
+    host = os.environ.get('PUBLISHERS_HOST', '127.0.0.1')
+    server_address = (host, PORT)
     httpd = http.server.ThreadingHTTPServer(server_address, MultiPartnerHandler)
     print(f"===========================================================")
     print(f"🎭 Red de Sitios Socios Simulados ACTIVA:")

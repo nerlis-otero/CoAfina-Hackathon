@@ -6,6 +6,7 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 from apps.events.views import agenda_view, public_event_page
+from apps.events.views_sparql import SparqlEndpointView
 from apps.harvester.views import HarvesterDashboardView
 from radar_api.sitemaps import sitemaps
 
@@ -30,6 +31,7 @@ urlpatterns = [
     path('', RedirectView.as_view(url='/agenda/', permanent=False), name='home-redirect'),
     path('favicon.svg', favicon, name='favicon'),
     path('agenda/', agenda_view, name='agenda'),
+    path('sparql/', SparqlEndpointView.as_view(), name='sparql-endpoint'),
     path('admin/', admin.site.urls),
     path('api/v1/', include('apps.api.urls')),
     path('api/v1/harvester/', include('apps.harvester.urls')),

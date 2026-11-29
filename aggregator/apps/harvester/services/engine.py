@@ -3,12 +3,17 @@ Motor orquestador del Harvester: ejecuta la recolección real vía HTTP
 sobre los sitios socios culturales federados.
 """
 
+import os
+
 from apps.events.models import Event
 from .html_crawler import crawl_html_events
 from .feed_reader import read_feed_events
 
+# En Docker el nombre de red es "publishers"; en local sigue siendo 127.0.0.1:5000.
+DEFAULT_PARTNER_URL = os.environ.get("PARTNER_BASE_URL", "http://127.0.0.1:5000")
 
-def run_full_harvest(partner_base_url="http://127.0.0.1:5000", feed_format="json"):
+
+def run_full_harvest(partner_base_url=DEFAULT_PARTNER_URL, feed_format="json"):
     """
     Ejecuta la cosecha real por HTTP de las fuentes PULL:
     1. Vía Microdatos HTML (http://.../teatro/)

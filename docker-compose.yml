@@ -12,8 +12,6 @@
 #   http://localhost:8000/harvester/  Panel de ingesta del agregador
 #   http://localhost:8000/api/v1/events/  API pública de eventos
 
-version: "3.8"
-
 services:
   publishers:
     build:
@@ -21,11 +19,16 @@ services:
       dockerfile: publishers/Dockerfile
     ports:
       - "5000:5000"
-    volumes:
-      - ./publishers:/app/publishers
-    command: python publishers/serve.py 5000
+    # Sin volumen: los archivos ya están dentro de la imagen
     networks:
       - radar
+    # El healthcheck está en el Dockerfile; aquí lo declaramos como condición
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
 
   aggregator:
     build:
@@ -33,16 +36,23 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
+    # Solo montamos /app/data para persistir db.sqlite3 entre reinicios sin ocultar el código de la imagen.
     volumes:
-      - ./aggregator:/app
+      - radar_db:/app/data
     environment:
-      - DATABASE_URL=sqlite:////app/db.sqlite3
-      - DEBUG=True
-      - DJANGO_SECRET_KEY=change-me-in-production
-      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-      - DJANGO_CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:5000,http://localhost:5000,http://127.0.0.1:5173,http://localhost:5173
+      DATABASE_URL: sqlite:////app/data/db.sqlite3
+      DEBUG: "True"
+      DJANGO_SECRET_KEY: change-me-in-production
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,aggregator"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:5000,http://localhost:5000,http://127.0.0.1:5173,http://localhost:5173"
+      FRONTEND_ORIGIN: "http://localhost:5000"
+      PARTNER_BASE_URL: "http://publishers:5000"
     depends_on:
-      - publishers
+      publishers:
+        condition: service_healthy
+    # 1. Migrate (crea/actualiza la DB SQLite)
+    # 2. Harvest inicial desde los sitios socios usando el nombre de red Docker
+    # 3. Levanta el servidor
     command: >
       sh -c "python manage.py migrate &&
              python manage.py harvest_events --partner-url http://publishers:5000 --format json &&
@@ -53,3 +63,6 @@ services:
 networks:
   radar:
     driver: bridge
+
+volumes:
+  radar_db:

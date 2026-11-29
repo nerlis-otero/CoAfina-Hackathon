@@ -221,7 +221,12 @@
         organizer: {
           '@type': 'Organization',
           name: partnerName,
-          sameAs: 'https://www.wikidata.org/wiki/Q495032',
+          sameAs: 'https://www.wikidata.org/wiki/Q18635037',
+          parentOrganization: {
+            '@type': 'Organization',
+            name: 'Benemérita Universidad Autónoma de Puebla (BUAP)',
+            sameAs: 'https://www.wikidata.org/wiki/Q495032',
+          },
         },
         offers: {
           '@type': 'Offer',

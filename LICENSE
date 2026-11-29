@@ -1,6 +1,21 @@
-MIT License
+MIT License (Aplica únicamente a las contribuciones originales de la hackatón)
 
-Copyright (c) 2026 CoAfina Hackathon - Radar Cultural
+Copyright (c) 2026 CoAfina Hackathon
+
+ALCANCE DE ESTA LICENCIA:
+Esta licencia MIT cubre exclusivamente el código original desarrollado para el Reto 09
+(publishers/, widget/, docs/, docker-compose.yml, aggregator/apps/harvester/ y las
+plantillas/vistas añadidas en aggregator/apps/events/templates/events/agenda.html).
+
+AVISO SOBRE CÓDIGO BASE UPSTREAM (aggregator/):
+El código base proveniente de `Radar-Cultural/radar-community` (rama `feature/radar-community-alpha`)
+NO está cubierto por esta licencia MIT. Conserva su aviso provisional original
+("Todos los derechos reservados", ver `aggregator/UPSTREAM-LICENSE`), sujeto a
+confirmación y autorización de los organizadores de Radar Cultural.
+
+Los datos culturales de demostración en publishers/ siguen lo indicado en `DATA-LICENSE` (CC0 1.0).
+
+-------------------------------------------------------------------------------
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -9,7 +9,7 @@ from django.views.decorators.csrf import csrf_exempt
 from apps.catalog.models import Place
 from apps.events.models import Event
 
-from .services.engine import run_full_harvest
+from .services.engine import DEFAULT_PARTNER_URL, run_full_harvest
 from .services.widget_receiver import process_widget_submission
 
 
@@ -43,13 +43,13 @@ class HarvesterRunView(View):
         return _cors_response(HttpResponse(status=204))
 
     def post(self, request, *args, **kwargs):
-        partner_url = request.GET.get('partner_url', 'http://127.0.0.1:5000')
+        partner_url = request.GET.get('partner_url') or DEFAULT_PARTNER_URL
         feed_format = request.GET.get('feed_format', 'json')
         results = run_full_harvest(partner_base_url=partner_url, feed_format=feed_format)
         return _cors_response(JsonResponse(results, status=200))
 
     def get(self, request, *args, **kwargs):
-        partner_url = request.GET.get('partner_url', 'http://127.0.0.1:5000')
+        partner_url = request.GET.get('partner_url') or DEFAULT_PARTNER_URL
         feed_format = request.GET.get('feed_format', 'json')
         results = run_full_harvest(partner_base_url=partner_url, feed_format=feed_format)
         return _cors_response(JsonResponse(results, status=200))
