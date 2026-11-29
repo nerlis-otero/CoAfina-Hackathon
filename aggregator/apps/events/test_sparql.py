@@ -98,3 +98,31 @@ class SparqlEndpointTests(TestCase):
             content_type='application/sparql-query',
         )
         self.assertEqual(bad_res.status_code, 400)
+
+    def test_sparql_bloquea_service_y_from(self):
+        """SERVICE y FROM deben rechazarse aunque estén pegados a llaves o URIs."""
+        casos_bloqueados = [
+            # SERVICE con espacio
+            'SELECT * WHERE { SERVICE <http://evil.example/> { ?s ?p ?o } }',
+            # SERVICE pegado a llave (sin espacio antes)
+            'SELECT * WHERE {SERVICE <http://evil.example/> { ?s ?p ?o } }',
+            # SERVICE pegado a URI (sin espacio después)
+            'SELECT * WHERE { SERVICE<http://evil.example/> { ?s ?p ?o } }',
+            # FROM clásico
+            'SELECT * FROM <http://evil.example/graph> WHERE { ?s ?p ?o }',
+            # FROM NAMED
+            'SELECT * FROM NAMED <http://evil.example/graph> WHERE { ?s ?p ?o }',
+            # Mayúsculas mezcladas
+            'SELECT * WHERE { sErViCe <http://evil.example/> { ?s ?p ?o } }',
+        ]
+        for consulta in casos_bloqueados:
+            with self.subTest(consulta=consulta[:60]):
+                res = self.client.post(
+                    '/sparql/',
+                    data=consulta,
+                    content_type='application/sparql-query',
+                )
+                self.assertEqual(
+                    res.status_code, 400,
+                    msg=f'Debería haber bloqueado: {consulta[:60]}',
+                )

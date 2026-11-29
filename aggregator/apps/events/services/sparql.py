@@ -60,24 +60,31 @@ def _term_to_sparql_json(term):
     return {'type': 'literal', 'value': str(term)}
 
 
-_PALABRAS_BLOQUEADAS = ('SERVICE', 'FROM', 'FROM NAMED')
+import re as _re
+
+# Palabras clave bloqueadas: abren conexiones externas o sustituyen el grafo
+# SERVICE → SSRF; FROM / FROM NAMED → reemplazo de grafo remoto
+_PATRON_BLOQUEADO = _re.compile(
+    r'(?<![A-Z0-9_])(SERVICE|FROM(?:\s+NAMED)?)(?![A-Z0-9_])',
+    _re.IGNORECASE,
+)
 
 
 def _validar_consulta(query_text):
-    """Bloquea palabras clave que abren conexiones externas o substituyen el grafo.
+    """Bloquea palabras clave que abren conexiones externas o sustituyen el grafo.
 
-    SERVICE permite que el servidor visite URIs arbitrarias (SSRF).
-    FROM / FROM NAMED permiten substituir el grafo interno por un grafo remoto.
+    Usa una expresión regular con word-boundary adaptada a SPARQL para detectar
+    SERVICE y FROM/FROM NAMED aunque estén pegados a llaves ({SERVICE) o URIs
+    (SERVICE<http://...>), sin importar mayúsculas/minúsculas.
     """
-    normalizada = ' '.join(query_text.upper().split())
-    for palabra in _PALABRAS_BLOQUEADAS:
-        # Busca la palabra como token separado (espacio o inicio de cadena)
-        if f' {palabra} ' in f' {normalizada} ':
-            raise ValueError(
-                f'La palabra clave «{palabra}» no está permitida en esta demo '
-                f'porque abre conexiones hacia servidores externos. '
-                f'Usa solo SELECT, ASK, CONSTRUCT y DESCRIBE sobre el grafo local.'
-            )
+    match = _PATRON_BLOQUEADO.search(query_text)
+    if match:
+        palabra = match.group(0).upper()
+        raise ValueError(
+            f'La palabra clave «{palabra}» no está permitida en esta demo '
+            f'porque abre conexiones hacia servidores externos. '
+            f'Usa solo SELECT, ASK, CONSTRUCT y DESCRIBE sobre el grafo local.'
+        )
 
 
 def execute_sparql_query(graph, query_text):
