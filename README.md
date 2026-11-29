@@ -37,7 +37,8 @@ CoAfina-Hackathon/
 │   └── serve.py         # Servidor multi-sitio unificado (puerto 5000)
 ├── widget/              # Script JS reutilizable del widget embebible (estilo Hinto)
 ├── docs/
-│   └── comparativa-metodos.md
+│   ├── comparativa-metodos.md
+│   └── perfil-aplicacion.md
 ├── docker-compose.yml   # Orquestación completa (publishers + aggregator)
 ├── LICENSE              # Licencia MIT del código
 └── README.md
@@ -123,6 +124,8 @@ Para ejecutar el motor `harvester` vía HTTP desde la consola (requiere que `pub
 ## 📊 Análisis y Documentación
 
 - **[Comparativa de los 3 Métodos y Huecos Ontológicos](docs/comparativa-metodos.md)**
+- **[Perfil de Aplicación Semántico (Schema.org + Wikidata)](docs/perfil-aplicacion.md)**
+- **Endpoint SPARQL 1.1:** `http://127.0.0.1:8000/sparql/` (consola interactiva y consultas `GET`/`POST`)
 
 ---
 
